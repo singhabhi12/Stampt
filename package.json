@@ -1,22 +1,31 @@
 {
   "name": "stampt",
+  "version": "0.2.0",
   "private": true,
-  "version": "0.1.0",
-  "type": "module",
   "description": "Stampt — turn personal photos into vintage illustrated postage stamps.",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "dotenv": "^17.4.2",
+    "@clerk/nextjs": "^6",
+    "@neondatabase/serverless": "^1",
+    "drizzle-orm": "^0.44",
+    "nanoid": "^5",
+    "next": "16.2.9",
     "openai": "^6.44.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "vite": "^5.4.11"
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31",
+    "typescript": "^5"
   }
 }

@@ -1,70 +1,82 @@
 # Stampt
 
-Turn personal photos into vintage illustrated postage stamps, organised into
-trip and theme collections.
+Turn personal photos into vintage illustrated postage stamps, organized into trip and theme collections.
 
-A mobile-first, responsive React app implementing the **Stampt Design System**
-(claude.ai/design). The full creation flow and collection browsing are wired
-into a single navigable prototype.
+A mobile-first web app with a desktop variant. Upload a photo, choose an ink family and frame theme, and AI generates a collectible vintage stamp in a single call. Stamps are saved to named collections with full CRUD and user accounts.
 
-## Run
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router, TypeScript)
+- **Auth:** Clerk (magic link signup)
+- **Database:** Neon PostgreSQL + Drizzle ORM
+- **AI:** OpenAI GPT Image 2 (single-call stamp generation)
+- **Deployment:** Vercel
+
+## Getting Started
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
 ```
 
-On desktop the app renders in a centered column (max 520px) with subtle
-borders. On mobile it fills the viewport edge-to-edge — no phone mockup frame.
+Create a `.env.local` with:
 
-## What's implemented
+```
+OPENAI_API_KEY=
+DATABASE_URL=
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
+CLERK_SECRET_KEY=
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
+```
 
-The seven designed screens, connected into the real product flow:
+Run the database migration and start the dev server:
 
-| Screen | Route | Notes |
-|---|---|---|
-| Home | `home` | Collections grid + empty state + bottom nav |
-| Capture | `capture` | Real camera / library photo picker → crop & frame |
-| Ink & Theme Picker | `ink` | Live preview, four ink families, theme packs |
-| Stage 1 — Engraving | `stage1` | Processing → bare engraving checkpoint |
-| Final Stamp | `final` | Composited stamp + live-editable label → save |
-| Collection Album | `album` | Cover stamp, grid, cover selection, options sheet |
-| Stamp Detail | `detail` | Hero stamp, metadata, export sheet |
+```bash
+npx drizzle-kit generate
+npx drizzle-kit migrate
+npm run dev
+```
 
-Plus an **All Stamps** gallery and a **Profile** record behind the bottom nav.
+## How It Works
 
-### Flow
-
-`Home → Create → Capture → Crop → Ink & Theme → Engraving (Stage 1) → Final
-Stamp → Save`. Tap a collection on Home to open its **Album**; tap a stamp to
-open its **Detail**.
-
-## How stamps are rendered
-
-- **Perforated edges** — a CSS `mask` of radial-gradient holes (`src/lib/stamp.js`).
-- **Single-ink engraving** — a captured photo is run through a per-family CSS
-  `filter` chain (grayscale → sepia → hue-rotate → saturate). With no photo, a
-  CSS crosshatch stands in, consistent with the archival aesthetic.
-- **Theme frames & postmark** — SVG overlays (`src/components/StampFrames.jsx`)
-  aligned to shared stamp geometry.
-
-No backend and no AI service are required: the "generation" is the deterministic
-ink filter, exactly as expressed in the design system.
+1. **Sign up** via magic link (Clerk)
+2. **Upload a photo** — camera or file picker, works on mobile and desktop
+3. **Choose ink & frame** — pick from 4 ink families (Terracotta, Forest, Indigo, Sepia) and 2 theme packs (Japanese Imperial Archive, Explorer's Passport)
+4. **Enter stamp details** — subject, series, location, year
+5. **Generate** — one AI call produces an engraved illustration composed into a framed stamp with typography
+6. **Save** to an existing collection or create a new one
 
 ## Architecture
 
 ```
-src/
-  index.css                Design tokens (colours/type/spacing) + responsive layout
-  lib/stamp.js             Stamp constants: ink families, themes, geometry, masks
-  state/AppContext.jsx     App state + lightweight stack navigator + draft/save
-  data/seed.js             Sample collections & stamps
-  components/               BottomNav, Button, Stamp, …
-  screens/                  The seven screens + StampsGallery + Profile
+app/
+  (main)/                 Route group with AppShell layout (sidebar on desktop)
+    page.tsx              Home — collections grid
+    create/page.tsx       Multi-step creation flow (upload → configure → generate → save)
+    collection/[id]/      Collection album + stamp detail pages
+    stamps/               All stamps gallery
+    profile/              User profile (Clerk)
+  sign-in/, sign-up/      Clerk auth pages
+  api/
+    generate/             POST — single-call OpenAI stamp generation
+    collections/          GET/POST — collection CRUD
+    stamps/               POST — save stamp
+lib/
+  stamp.ts                Design system tokens, ink families, theme packs, geometry
+  generate.ts             Combined prompt builder + OpenAI caller
+  db/                     Drizzle schema, Neon connection, utilities
+  api.ts                  Client-side fetch helpers
+components/               Presentational components (BottomNav, Sidebar, Icons, etc.)
+hooks/                    useIsDesktop
+proxy.ts                  Clerk auth proxy
 ```
 
-### Fonts
+## Stamp Rendering
 
-`DM Sans` / `DM Mono` load from Google Fonts. For the `Novela Display` brand
-serif, drop `Novela-DisplayRegular.otf` into `public/fonts/` (see the README
-there); a Palatino-class fallback is used otherwise.
+- **Perforated edges** — CSS `mask` of radial-gradient holes
+- **Single-ink engraving** — CSS filter chain per ink family for previews; AI generates the real engraving
+- **Theme frames** — Japanese Imperial (crimson + black, NIPPON marks) or Explorer's Passport (cartographic borders, compass motifs)
+
+## Database Schema
+
+Three tables: `users` (Clerk ID), `collections` (per-user, with cover stamp), `stamps` (ink, theme, labels, generated image). Managed with Drizzle ORM migrations.
