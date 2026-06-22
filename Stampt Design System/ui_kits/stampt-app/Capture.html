@@ -1,0 +1,634 @@
+<!-- @dsCard group="Stampt App" viewport="960x940" name="Capture Screen" subtitle="Camera entry · Crop & frame step" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Stampt — Capture Screen</title>
+  <link rel="stylesheet" href="../../styles.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #DDD6CC;
+      width: max-content;
+      min-width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      gap: 56px;
+      padding: 52px 56px;
+      box-sizing: border-box;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 9999;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+
+    .frame-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      flex: none;
+    }
+
+    .frame-label {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.20em;
+      color: rgba(28,24,16,0.40);
+    }
+
+    .phone-outer {
+      width: 393px;
+      background: #18150F;
+      border-radius: 54px;
+      padding: 14px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.07),
+        inset 0 0 0 1px rgba(255,255,255,0.04),
+        0 48px 80px rgba(0,0,0,0.38),
+        0 20px 36px rgba(0,0,0,0.22);
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 780px;
+      border-radius: 42px;
+      overflow: hidden;
+      background: #18150F;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: 13px; left: 50%;
+      transform: translateX(-50%);
+      width: 120px; height: 34px;
+      background: #18150F;
+      border-radius: 20px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .home-bar {
+      position: absolute;
+      bottom: 9px; left: 50%;
+      transform: translateX(-50%);
+      width: 134px; height: 5px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 3px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    @keyframes scan {
+      0%   { transform: translateY(0px);    opacity: 0; }
+      6%   { opacity: 0.55; }
+      75%  { transform: translateY(280px);  opacity: 0.55; }
+      92%  { opacity: 0; }
+      100% { transform: translateY(0px);    opacity: 0; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.45; }
+      50%       { opacity: 0.80; }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+
+/* ─── Design tokens ─────────────────────────────────────────────── */
+const T = {
+  base:        '#F7F2E9',
+  baseDeep:    '#EDE5D0',
+  ink:         '#1C1810',
+  inkMuted:    '#4A4236',
+  inkFaint:    '#8C7E6E',
+  dark:        '#18150F',
+  terra:       '#B5481E',
+  terraDark:   '#9A3324',
+};
+
+/* ─── Perforation dot generator ─────────────────────────────────── */
+function genPerfs(w, h, gap = 14) {
+  const dots = [];
+
+  /* Top & bottom edges */
+  const nH  = Math.round(w / gap);
+  const xOff = (w - (nH - 1) * gap) / 2;
+  for (let i = 0; i < nH; i++) {
+    dots.push({ x: xOff + i * gap, y: 0 });
+    dots.push({ x: xOff + i * gap, y: h });
+  }
+
+  /* Left & right edges — skip i=0 and last to avoid corner crowding */
+  const nV  = Math.round(h / gap);
+  const yOff = (h - (nV - 1) * gap) / 2;
+  for (let i = 1; i < nV - 1; i++) {
+    dots.push({ x: 0, y: yOff + i * gap });
+    dots.push({ x: w, y: yOff + i * gap });
+  }
+  return dots;
+}
+
+/* ─── SVG icons ─────────────────────────────────────────────────── */
+function IconX() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+      <line x1="18" y1="6" x2="6" y2="18"/>
+      <line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+  );
+}
+function IconCamera() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+      <circle cx="12" cy="13" r="4"/>
+    </svg>
+  );
+}
+function IconPhotos() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <circle cx="8.5" cy="8.5" r="1.5"/>
+      <polyline points="21 15 16 10 5 21"/>
+    </svg>
+  );
+}
+function IconCheck() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  );
+}
+
+/* ─── Status bar (dark variant) ─────────────────────────────────── */
+function StatusBarDark() {
+  return (
+    <div style={{ height: 50, flexShrink: 0, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', padding: '0 28px 8px' }}>
+      <span style={{ fontFamily: 'DM Sans, sans-serif', fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.85)', letterSpacing: '-0.01em' }}>9:41</span>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="none">
+          <rect x="0"    y="6"   width="3" height="6"    rx=".8" fill="white" opacity=".45"/>
+          <rect x="4.5"  y="4"   width="3" height="8"    rx=".8" fill="white" opacity=".45"/>
+          <rect x="9"    y="1.5" width="3" height="10.5" rx=".8" fill="white" opacity=".45"/>
+          <rect x="13.5" y="0"   width="3" height="12"   rx=".8" fill="white"/>
+        </svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
+          <path d="M8 9.5a1 1 0 110 2 1 1 0 010-2z" fill="white"/>
+          <path d="M5.1 7A4.1 4.1 0 0110.9 7" stroke="white" strokeWidth="1.3" strokeLinecap="round"/>
+          <path d="M2.3 4.2A8.2 8.2 0 0113.7 4.2" stroke="white" strokeWidth="1.3" strokeLinecap="round" opacity=".4"/>
+        </svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+          <rect x=".6" y=".6" width="20.8" height="10.8" rx="2.4" stroke="white" strokeOpacity=".4" strokeWidth="1.2"/>
+          <rect x="22" y="4"  width="2.5"  height="4"    rx="1.2" fill="white" opacity=".3"/>
+          <rect x="2"  y="2"  width="14"   height="8"    rx="1.5" fill="white"/>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Stamp viewfinder ───────────────────────────────────────────── */
+function StampViewfinder({ w = 210, h = 280 }) {
+  const r   = 5.5;
+  const pad = r + 3;
+  const dots = genPerfs(w, h, 14);
+
+  return (
+    <div style={{ position: 'relative', width: w, height: h }}>
+      {/* Clipped interior — crosshatch + scanline */}
+      <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+        {/* Crosshatch texture */}
+        <div style={{
+          position: 'absolute', inset: 0,
+          backgroundImage: [
+            'repeating-linear-gradient(45deg,  rgba(255,255,255,1) 0, rgba(255,255,255,1) .5px, transparent 0, transparent 50%)',
+            'repeating-linear-gradient(-45deg, rgba(255,255,255,1) 0, rgba(255,255,255,1) .5px, transparent 0, transparent 50%)',
+          ].join(','),
+          backgroundSize: '10px 10px',
+          opacity: 0.05,
+        }}/>
+
+        {/* Vignette */}
+        <div style={{
+          position: 'absolute', inset: 0,
+          background: 'radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0,0,0,0.45) 100%)',
+          pointerEvents: 'none',
+        }}/>
+
+        {/* Scan line */}
+        <div style={{
+          position: 'absolute', left: 0, right: 0, top: 0, height: 2,
+          background: 'linear-gradient(to right, transparent 0%, rgba(181,72,30,0.6) 25%, rgba(181,72,30,0.95) 50%, rgba(181,72,30,0.6) 75%, transparent 100%)',
+          animation: 'scan 4.0s cubic-bezier(0.4,0,0.6,1) 1.2s infinite',
+        }}/>
+
+        {/* Centre guide cross */}
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <svg width="28" height="28" viewBox="0 0 28 28">
+            <line x1="14" y1="2"  x2="14" y2="26" stroke="rgba(255,255,255,0.16)" strokeWidth="1"/>
+            <line x1="2"  y1="14" x2="26" y2="14" stroke="rgba(255,255,255,0.16)" strokeWidth="1"/>
+            <circle cx="14" cy="14" r="2" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1"/>
+          </svg>
+        </div>
+      </div>
+
+      {/* SVG perforations — allowed to bleed outside the box */}
+      <svg
+        width={w + pad * 2}
+        height={h + pad * 2}
+        viewBox={`${-pad} ${-pad} ${w + pad * 2} ${h + pad * 2}`}
+        style={{ position: 'absolute', top: -pad, left: -pad, pointerEvents: 'none' }}
+      >
+        {dots.map((d, i) => (
+          <circle key={i} cx={d.x} cy={d.y} r={r} fill={T.dark} stroke="rgba(255,255,255,0.30)" strokeWidth="1"/>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+/* ─── Dark perforated strip ──────────────────────────────────────── */
+function DarkPerfStrip() {
+  const edgeStyle = (edge) => ({
+    position: 'absolute', [edge]: -5, left: 0, right: 0, height: 10,
+    backgroundImage: `radial-gradient(circle at 50% 50%, #18150F 4px, transparent 4.5px)`,
+    backgroundSize: '16px 10px', backgroundPosition: '8px 50%', backgroundRepeat: 'repeat-x',
+  });
+  return (
+    <div style={{ position: 'relative', height: 14, background: 'rgba(255,255,255,0.045)', flexShrink: 0 }}>
+      <div style={edgeStyle('top')}/>
+      <div style={edgeStyle('bottom')}/>
+    </div>
+  );
+}
+
+/* ─── Capture Entry screen ───────────────────────────────────────── */
+function CaptureEntry() {
+  const [camPressed, setCamPressed]   = React.useState(false);
+  const [libPressed, setLibPressed]   = React.useState(false);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <StatusBarDark/>
+
+      {/* Top nav row */}
+      <div style={{ height: 44, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px' }}>
+        <button style={{
+          width: 36, height: 36, border: 'none', borderRadius: '50%',
+          background: 'rgba(255,255,255,0.08)',
+          color: 'rgba(255,255,255,0.65)', cursor: 'pointer',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          <IconX/>
+        </button>
+        <span style={{
+          fontFamily: 'DM Sans, sans-serif', fontSize: 11, fontWeight: 500,
+          textTransform: 'uppercase', letterSpacing: '0.22em',
+          color: 'rgba(255,255,255,0.40)',
+        }}>
+          New Stamp
+        </span>
+        {/* Spacer to balance X */}
+        <div style={{ width: 36 }}/>
+      </div>
+
+      {/* Viewfinder section */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 0 }}>
+        <StampViewfinder w={210} h={280}/>
+
+        <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+          <span style={{
+            fontFamily: `'Novela Display', Georgia, serif`,
+            fontSize: 18, fontStyle: 'italic',
+            color: 'rgba(255,255,255,0.38)',
+            letterSpacing: '-0.01em',
+          }}>
+            Frame what caught your eye.
+          </span>
+          <span style={{
+            fontFamily: 'DM Mono, monospace',
+            fontSize: 9,
+            color: 'rgba(255,255,255,0.18)',
+            letterSpacing: '0.18em',
+            textTransform: 'uppercase',
+          }}>
+            3 : 4 · Stamp Format
+          </span>
+        </div>
+      </div>
+
+      {/* Perf divider */}
+      <DarkPerfStrip/>
+
+      {/* Bottom action panel */}
+      <div style={{ flexShrink: 0, padding: '20px 24px 40px', display: 'flex', flexDirection: 'column', gap: 11 }}>
+
+        {/* Take Photo */}
+        <button
+          onPointerDown={() => setCamPressed(true)}
+          onPointerUp={() => setCamPressed(false)}
+          onPointerLeave={() => setCamPressed(false)}
+          style={{
+            width: '100%', height: 56, border: 'none', borderRadius: 2,
+            background: camPressed ? T.terraDark : T.terra,
+            color: T.base,
+            fontFamily: 'DM Sans, sans-serif', fontSize: 13, fontWeight: 500,
+            textTransform: 'uppercase', letterSpacing: '0.12em',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+            cursor: 'pointer',
+            boxShadow: camPressed ? 'none' : '0 3px 0 rgba(181,72,30,0.48)',
+            transform: camPressed ? 'translateY(3px)' : 'translateY(0)',
+            transition: 'transform 80ms, box-shadow 80ms, background 80ms',
+          }}
+        >
+          <IconCamera/>
+          Take Photo
+        </button>
+
+        {/* Choose from Library */}
+        <button
+          onPointerDown={() => setLibPressed(true)}
+          onPointerUp={() => setLibPressed(false)}
+          onPointerLeave={() => setLibPressed(false)}
+          style={{
+            width: '100%', height: 46, borderRadius: 2,
+            background: libPressed ? 'rgba(255,255,255,0.06)' : 'transparent',
+            border: '1.5px solid rgba(255,255,255,0.12)',
+            color: 'rgba(255,255,255,0.48)',
+            fontFamily: 'DM Sans, sans-serif', fontSize: 13,
+            letterSpacing: '0.02em',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9,
+            cursor: 'pointer',
+            transition: 'background 80ms',
+          }}
+        >
+          <IconPhotos/>
+          Choose from Library
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Crop frame SVG overlay ─────────────────────────────────────── */
+function CropFrameSVG({ cw, ch }) {
+  const r   = 5;
+  const pad = r + 2;
+  const dots = genPerfs(cw, ch, 13);
+
+  return (
+    <svg
+      width={cw + pad * 2}
+      height={ch + pad * 2}
+      viewBox={`${-pad} ${-pad} ${cw + pad * 2} ${ch + pad * 2}`}
+      style={{ position: 'absolute', top: -pad, left: -pad, pointerEvents: 'none', zIndex: 10 }}
+    >
+      {/* Frame outline */}
+      <rect x={0} y={0} width={cw} height={ch} fill="none" stroke="rgba(255,255,255,0.60)" strokeWidth="1.5"/>
+      {/* Perf dots */}
+      {dots.map((d, i) => (
+        <circle key={i} cx={d.x} cy={d.y} r={r} fill="rgba(18,15,9,0.65)" stroke="rgba(255,255,255,0.45)" strokeWidth="1"/>
+      ))}
+    </svg>
+  );
+}
+
+/* ─── Crop corner handle ─────────────────────────────────────────── */
+function CornerHandle({ corner }) {
+  const SIZE = 20;
+  const W    = 2.5;
+  const base = { position: 'absolute', width: SIZE, height: SIZE };
+  const edges = {
+    tl: { top: -1, left: -1,  borderTop:    `${W}px solid white`, borderLeft:   `${W}px solid white` },
+    tr: { top: -1, right: -1, borderTop:    `${W}px solid white`, borderRight:  `${W}px solid white` },
+    bl: { bottom: -1, left: -1,  borderBottom: `${W}px solid white`, borderLeft: `${W}px solid white` },
+    br: { bottom: -1, right: -1, borderBottom: `${W}px solid white`, borderRight:`${W}px solid white` },
+  };
+  return <div style={{ ...base, ...edges[corner] }}/>;
+}
+
+/* ─── Crop & Frame screen ────────────────────────────────────────── */
+function CropScreen() {
+  const PW      = 365;   /* photo area width  */
+  const PH      = 578;   /* photo area height estimate */
+  const CROP_W  = 234;
+  const CROP_H  = Math.round(CROP_W * 4 / 3); /* = 312 */
+
+  const [pos, setPos] = React.useState({
+    x: Math.round((PW - CROP_W) / 2),
+    y: Math.round((PH - CROP_H) / 2),
+  });
+  const [dragging,      setDragging]      = React.useState(false);
+  const [hasInteracted, setHasInteracted] = React.useState(false);
+  const [donePressed,   setDonePressed]   = React.useState(false);
+  const dragRef  = React.useRef(null);
+  const photoRef = React.useRef(null);
+
+  function startDrag(e) {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { ox: e.clientX - pos.x, oy: e.clientY - pos.y };
+    setDragging(true);
+    setHasInteracted(true);
+  }
+
+  function moveDrag(e) {
+    if (!dragRef.current) return;
+    const rect = photoRef.current ? photoRef.current.getBoundingClientRect() : { width: PW, height: PH };
+    const nx = Math.max(0, Math.min(rect.width  - CROP_W, e.clientX - dragRef.current.ox));
+    const ny = Math.max(0, Math.min(rect.height - CROP_H, e.clientY - dragRef.current.oy));
+    setPos({ x: nx, y: ny });
+  }
+
+  function endDrag() {
+    dragRef.current = null;
+    setDragging(false);
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <StatusBarDark/>
+
+      {/* Top nav */}
+      <div style={{ height: 44, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px' }}>
+        <button style={{
+          fontFamily: 'DM Sans, sans-serif', fontSize: 14, fontWeight: 400,
+          color: 'rgba(255,255,255,0.50)', background: 'none', border: 'none',
+          cursor: 'pointer', letterSpacing: '0.01em', padding: '4px 0',
+        }}>
+          Cancel
+        </button>
+        <span style={{
+          fontFamily: 'DM Sans, sans-serif', fontSize: 11, fontWeight: 500,
+          textTransform: 'uppercase', letterSpacing: '0.22em',
+          color: 'rgba(255,255,255,0.40)',
+        }}>
+          Frame Your Stamp
+        </span>
+        <button style={{
+          width: 36, height: 36, border: 'none', borderRadius: '50%',
+          background: T.terra,
+          color: 'white', cursor: 'pointer',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          boxShadow: '0 2px 8px rgba(181,72,30,0.50)',
+        }}>
+          <IconCheck/>
+        </button>
+      </div>
+
+      {/* Photo + crop overlay */}
+      <div
+        ref={photoRef}
+        style={{ flex: 1, position: 'relative', overflow: 'hidden', background: '#000' }}
+      >
+        <img
+          src="../../uploads/IMG_7748.jpg"
+          alt=""
+          draggable="false"
+          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '70% center', display: 'block', userSelect: 'none', WebkitUserSelect: 'none' }}
+        />
+
+        {/* Four overlay quadrants */}
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: pos.y, background: 'rgba(18,15,9,0.74)', pointerEvents: 'none' }}/>
+        <div style={{ position: 'absolute', top: pos.y + CROP_H, left: 0, right: 0, bottom: 0, background: 'rgba(18,15,9,0.74)', pointerEvents: 'none' }}/>
+        <div style={{ position: 'absolute', top: pos.y, left: 0, width: pos.x, height: CROP_H, background: 'rgba(18,15,9,0.74)', pointerEvents: 'none' }}/>
+        <div style={{ position: 'absolute', top: pos.y, left: pos.x + CROP_W, right: 0, height: CROP_H, background: 'rgba(18,15,9,0.74)', pointerEvents: 'none' }}/>
+
+        {/* Draggable crop box */}
+        <div
+          style={{
+            position: 'absolute',
+            left: pos.x, top: pos.y,
+            width: CROP_W, height: CROP_H,
+            cursor: dragging ? 'grabbing' : 'grab',
+            touchAction: 'none',
+            userSelect: 'none',
+            WebkitUserSelect: 'none',
+          }}
+          onPointerDown={startDrag}
+          onPointerMove={moveDrag}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+        >
+          <CropFrameSVG cw={CROP_W} ch={CROP_H}/>
+          <CornerHandle corner="tl"/>
+          <CornerHandle corner="tr"/>
+          <CornerHandle corner="bl"/>
+          <CornerHandle corner="br"/>
+
+          {/* Drag hint — fades after first interaction */}
+          <div style={{
+            position: 'absolute', inset: 0,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            opacity: hasInteracted ? 0 : 1,
+            transition: 'opacity 300ms',
+            pointerEvents: 'none',
+          }}>
+            <span style={{
+              fontFamily: 'DM Sans, sans-serif', fontSize: 9, fontWeight: 500,
+              textTransform: 'uppercase', letterSpacing: '0.24em',
+              color: 'rgba(255,255,255,0.50)',
+              animation: 'pulse 2.4s ease-in-out infinite',
+            }}>
+              Drag to Frame
+            </span>
+          </div>
+        </div>
+
+        {/* Ratio badge */}
+        <div style={{
+          position: 'absolute', bottom: 14, left: '50%',
+          transform: 'translateX(-50%)',
+          fontFamily: 'DM Mono, monospace', fontSize: 9,
+          color: 'rgba(255,255,255,0.32)',
+          textTransform: 'uppercase', letterSpacing: '0.16em',
+          background: 'rgba(0,0,0,0.28)',
+          padding: '5px 11px', borderRadius: 2,
+          pointerEvents: 'none', whiteSpace: 'nowrap',
+        }}>
+          3 : 4 · Stamp Format
+        </div>
+      </div>
+
+      {/* Bottom confirm */}
+      <div style={{ flexShrink: 0, padding: '16px 24px 38px', background: 'rgba(255,255,255,0.03)', borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+        <button
+          onPointerDown={() => setDonePressed(true)}
+          onPointerUp={() => setDonePressed(false)}
+          onPointerLeave={() => setDonePressed(false)}
+          style={{
+            width: '100%', height: 54, border: 'none', borderRadius: 2,
+            background: donePressed ? T.terraDark : T.terra,
+            color: T.base,
+            fontFamily: 'DM Sans, sans-serif', fontSize: 13, fontWeight: 500,
+            textTransform: 'uppercase', letterSpacing: '0.12em',
+            cursor: 'pointer',
+            boxShadow: donePressed ? 'none' : '0 3px 0 rgba(181,72,30,0.48)',
+            transform: donePressed ? 'translateY(3px)' : 'translateY(0)',
+            transition: 'transform 80ms, box-shadow 80ms, background 80ms',
+          }}
+        >
+          Use this Frame
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Phone frame wrapper ────────────────────────────────────────── */
+function PhoneFrame({ label, children }) {
+  return (
+    <div className="frame-col">
+      <div className="frame-label">{label}</div>
+      <div className="phone-outer">
+        <div className="phone-screen">
+          <div className="dynamic-island"/>
+          {children}
+          <div className="home-bar"/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── App ────────────────────────────────────────────────────────── */
+function App() {
+  return (
+    <div style={{ display: 'flex', gap: 56, alignItems: 'flex-start' }}>
+      <PhoneFrame label="01 — Capture Entry">
+        <CaptureEntry/>
+      </PhoneFrame>
+      <PhoneFrame label="02 — Crop &amp; Frame">
+        <CropScreen/>
+      </PhoneFrame>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

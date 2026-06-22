@@ -1,0 +1,54 @@
+/* ─── Stampt Color Tokens ─────────────────────────────────────────────────── */
+
+:root {
+
+  /* Base surface & ink */
+  --color-base:          #F7F2E9;   /* warm off-white paper */
+  --color-base-deep:     #EDE5D0;   /* slightly deeper parchment, cards */
+  --color-base-stamp:    #F0EAD6;   /* stamp paper surface */
+  --color-ink:           #1C1810;   /* near-black, primary text */
+  --color-ink-muted:     #4A4236;   /* warm brown, secondary text */
+  --color-ink-faint:     #8C7E6E;   /* muted, captions, placeholders */
+  --color-border:        #C8BEA8;   /* warm gray border */
+  --color-border-faint:  #E0D8C8;   /* very subtle divider */
+
+  /* ── Forest ──────────────────────────────────────────────────────────────── */
+  --color-forest-1:  #1B4332;
+  --color-forest-2:  #2D6A4F;
+  --color-forest-3:  #386641;
+  --color-forest-4:  #2E7D32;
+  --color-forest-5:  #355E3B;
+
+  /* ── Terracotta ──────────────────────────────────────────────────────────── */
+  --color-terra-1:   #B5481E;
+  --color-terra-2:   #C1561D;
+  --color-terra-3:   #A8431F;
+  --color-terra-4:   #9A3324;
+
+  /* ── Indigo ──────────────────────────────────────────────────────────────── */
+  --color-indigo-1:  #1C2B4A;
+  --color-indigo-2:  #1B3A5C;
+  --color-indigo-3:  #24344D;
+
+  /* ── Sepia ───────────────────────────────────────────────────────────────── */
+  --color-sepia-1:   #5C4530;
+  --color-sepia-2:   #6B4423;
+  --color-sepia-3:   #4A3220;
+
+  /* ── Semantic aliases ────────────────────────────────────────────────────── */
+  --color-accent:            var(--color-terra-1);   /* primary brand accent */
+  --color-accent-warm:       var(--color-terra-2);
+  --color-accent-nature:     var(--color-forest-1);
+  --color-accent-archive:    var(--color-indigo-1);
+  --color-accent-aged:       var(--color-sepia-1);
+
+  --surface-page:            var(--color-base);
+  --surface-card:            var(--color-base-deep);
+  --surface-stamp:           var(--color-base-stamp);
+  --surface-ink:             var(--color-ink);
+
+  --text-primary:            var(--color-ink);
+  --text-secondary:          var(--color-ink-muted);
+  --text-muted:              var(--color-ink-faint);
+  --text-inverse:            var(--color-base);
+}

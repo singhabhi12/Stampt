@@ -1,0 +1,478 @@
+<!-- @dsCard group="Stampt App" viewport="390x844" name="Home Screen" subtitle="Collections grid · Empty state · Bottom nav" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Stampt — Home Screen</title>
+  <link rel="stylesheet" href="../../styles.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="../../_ds_bundle.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #DDD6CC;
+      width: max-content;
+      min-width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      gap: 56px;
+      padding: 52px 56px;
+      box-sizing: border-box;
+    }
+
+    /* Subtle canvas grain */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 9999;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+
+    .frame-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      flex: none;
+    }
+
+    .frame-label {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.20em;
+      color: rgba(28,24,16,0.40);
+    }
+
+    .phone-outer {
+      width: 393px;
+      background: #18150F;
+      border-radius: 54px;
+      padding: 14px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.07),
+        inset 0 0 0 1px rgba(255,255,255,0.04),
+        0 48px 80px rgba(0,0,0,0.38),
+        0 20px 36px rgba(0,0,0,0.22);
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 780px;
+      border-radius: 42px;
+      overflow: hidden;
+      background: #F7F2E9;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: 13px; left: 50%;
+      transform: translateX(-50%);
+      width: 120px; height: 34px;
+      background: #18150F;
+      border-radius: 20px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .home-bar {
+      position: absolute;
+      bottom: 9px; left: 50%;
+      transform: translateX(-50%);
+      width: 134px; height: 5px;
+      background: rgba(28,24,16,0.20);
+      border-radius: 3px;
+      z-index: 30;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+/* ─── Design tokens (mirrors the CSS tokens for JS use) ─────────────── */
+const T = {
+  base:     '#F7F2E9',
+  baseDeep: '#EDE5D0',
+  stamp:    '#F0EAD6',
+  ink:      '#1C1810',
+  inkMuted: '#4A4236',
+  inkFaint: '#8C7E6E',
+  border:   '#C8BEA8',
+  borderFaint: '#E0D8C8',
+};
+
+const inkFamilies = {
+  forest: { color:'#1B4332', bg:'rgba(27,67,50,0.09)',   shadow:'rgba(27,67,50,0.45)',  label:'Forest'     },
+  terra:  { color:'#B5481E', bg:'rgba(181,72,30,0.09)',  shadow:'rgba(181,72,30,0.45)', label:'Terracotta' },
+  indigo: { color:'#1C2B4A', bg:'rgba(28,43,74,0.09)',   shadow:'rgba(28,43,74,0.45)',  label:'Indigo'     },
+  sepia:  { color:'#5C4530', bg:'rgba(92,69,48,0.09)',   shadow:'rgba(92,69,48,0.45)',  label:'Sepia'      },
+};
+
+/* ─── Sample data ──────────────────────────────────────────────────── */
+const collections = [
+  { id:1, title:'Kyoto, November',   family:'forest', stamps:8,  series:'Japan Collection', denom:'50', date:'XI·2025' },
+  { id:2, title:'Botanical Archive', family:'terra',  stamps:24, series:'Botanical · 01',   denom:'28', date:'2025'    },
+  { id:3, title:'Amalfi Coast',      family:'indigo', stamps:12, series:'Coastal Series',   denom:'35', date:'V·2026'  },
+  { id:4, title:'São Paulo',         family:'sepia',  stamps:5,  series:'Portraits · 08',   denom:'12', date:'2026'    },
+  { id:5, title:'Paris, Spring',     family:'forest', stamps:16, series:'Europe · 03',      denom:'22', date:'IV·2025' },
+  { id:6, title:'Tokyo Nights',      family:'terra',  stamps:3,  series:'Japan Collection', denom:'08', date:'XI·2025' },
+];
+
+/* ─── SVG icon helpers ─────────────────────────────────────────────── */
+const Icon = {
+  home: (c='currentColor') => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+      <polyline points="9,22 9,12 15,12 15,22"/>
+    </svg>
+  ),
+  grid: (c='currentColor') => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+      <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+    </svg>
+  ),
+  user: (c='currentColor') => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.6" strokeLinecap="round">
+      <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+      <circle cx="12" cy="7" r="4"/>
+    </svg>
+  ),
+  plus: (c='currentColor') => (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.2" strokeLinecap="round">
+      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+  ),
+};
+
+/* ─── Perforation mask helper ──────────────────────────────────────── */
+function perfMask(r, g) {
+  return [
+    `radial-gradient(circle at 50% 0,   transparent calc(${r}px - .5px),#000 ${r}px) calc(${g}px/2) 0    /${g}px ${r*2}px repeat-x`,
+    `radial-gradient(circle at 50% 100%,transparent calc(${r}px - .5px),#000 ${r}px) calc(${g}px/2) 100% /${g}px ${r*2}px repeat-x`,
+    `radial-gradient(circle at 0   50%, transparent calc(${r}px - .5px),#000 ${r}px) 0    calc(${g}px/2) /${r*2}px ${g}px repeat-y`,
+    `radial-gradient(circle at 100% 50%,transparent calc(${r}px - .5px),#000 ${r}px) 100% calc(${g}px/2) /${r*2}px ${g}px repeat-y`,
+    `linear-gradient(#000,#000) ${r}px ${r}px/calc(100% - ${r*2}px) calc(100% - ${r*2}px) no-repeat`,
+  ].join(', ');
+}
+
+/* ─── MiniStamp ────────────────────────────────────────────────────── */
+function MiniStamp({ inkColor, series, denom, date }) {
+  const mask = perfMask(3.5, 11);
+  return (
+    <div style={{ filter:'drop-shadow(1px 2px 6px rgba(28,24,16,0.17))' }}>
+      <div style={{
+        background: T.stamp,
+        width: '136px',
+        padding: '8px 8px 9px',
+        display: 'flex', flexDirection: 'column', gap: '6px',
+        WebkitMask: mask, mask,
+      }}>
+        {/* Illustration area — crosshatch placeholder */}
+        <div style={{ width:'100%', aspectRatio:'4/5', position:'relative', overflow:'hidden' }}>
+          <div style={{
+            position:'absolute', inset:0,
+            backgroundImage:`repeating-linear-gradient(45deg,${inkColor} 0,${inkColor} .5px,transparent 0,transparent 50%),repeating-linear-gradient(-45deg,${inkColor} 0,${inkColor} .5px,transparent 0,transparent 50%)`,
+            backgroundSize:'7px 7px',
+            opacity: 0.12,
+          }}/>
+        </div>
+        {/* Stamp footer */}
+        <div style={{ borderTop:`1px solid ${inkColor}1E`, paddingTop:'5px', display:'flex', flexDirection:'column', gap:'2px' }}>
+          <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:'6.5px', fontWeight:500, textTransform:'uppercase', letterSpacing:'0.20em', color:inkColor, opacity:0.65 }}>{series}</span>
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline' }}>
+            <span style={{ fontFamily:`'Novela Display',Georgia,serif`, fontSize:'14px', lineHeight:1.1, letterSpacing:'-0.01em', color:inkColor }}>Untitled</span>
+            <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:'11px', fontWeight:600, color:inkColor }}>{denom}</span>
+          </div>
+          <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:'5.5px', fontWeight:500, textTransform:'uppercase', letterSpacing:'0.18em', color:inkColor, opacity:0.55 }}>Stampt · {date}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── CollectionCard ───────────────────────────────────────────────── */
+function CollectionCard({ title, family, stamps, series, denom, date }) {
+  const { color, bg, label } = inkFamilies[family];
+  const [pressed, setPressed] = React.useState(false);
+
+  return (
+    <div
+      onPointerDown={() => setPressed(true)}
+      onPointerUp={() => setPressed(false)}
+      onPointerLeave={() => setPressed(false)}
+      style={{
+        background: bg,
+        borderRadius: '3px',
+        overflow: 'hidden',
+        cursor: 'pointer',
+        transform: pressed ? 'scale(0.964)' : 'scale(1)',
+        transition: 'transform 80ms cubic-bezier(0.25,0.46,0.45,0.94)',
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
+      }}
+    >
+      {/* Mini stamp */}
+      <div style={{ padding:'12px 12px 4px', display:'flex', justifyContent:'center' }}>
+        <MiniStamp inkColor={color} series={series} denom={denom} date={date} />
+      </div>
+      {/* Card info */}
+      <div style={{ padding:'9px 12px 11px' }}>
+        <div style={{
+          fontFamily:`'Novela Display',Georgia,serif`,
+          fontSize:'15px', lineHeight:1.25, letterSpacing:'-0.01em',
+          color: T.ink, marginBottom:'6px',
+        }}>{title}</div>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+          <span style={{
+            fontFamily:'DM Sans,sans-serif', fontSize:'9px', fontWeight:500,
+            textTransform:'uppercase', letterSpacing:'0.20em',
+            background:`${color}18`, color,
+            border:`1px solid ${color}2E`, borderRadius:'1px', padding:'3px 7px',
+          }}>{label}</span>
+          <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:'11px', color: T.inkFaint }}>{stamps} stamps</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── StatusBar ────────────────────────────────────────────────────── */
+function StatusBar() {
+  return (
+    <div style={{ height:50, display:'flex', alignItems:'flex-end', justifyContent:'space-between', padding:'0 28px 8px', flexShrink:0 }}>
+      <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:'14px', fontWeight:600, color: T.ink, letterSpacing:'-0.01em' }}>9:41</span>
+      <div style={{ display:'flex', gap:'6px', alignItems:'center' }}>
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="none">
+          <rect x="0"    y="6"   width="3" height="6"    rx=".8" fill={T.ink} opacity=".5"/>
+          <rect x="4.5"  y="4"   width="3" height="8"    rx=".8" fill={T.ink} opacity=".5"/>
+          <rect x="9"    y="1.5" width="3" height="10.5" rx=".8" fill={T.ink} opacity=".5"/>
+          <rect x="13.5" y="0"   width="3" height="12"   rx=".8" fill={T.ink}/>
+        </svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
+          <path d="M8 9.5a1 1 0 110 2 1 1 0 010-2z" fill={T.ink}/>
+          <path d="M5.1 7A4.1 4.1 0 0110.9 7" stroke={T.ink} strokeWidth="1.3" strokeLinecap="round"/>
+          <path d="M2.3 4.2A8.2 8.2 0 0113.7 4.2" stroke={T.ink} strokeWidth="1.3" strokeLinecap="round" opacity=".45"/>
+        </svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+          <rect x=".6" y=".6" width="20.8" height="10.8" rx="2.4" stroke={T.ink} strokeWidth="1.2"/>
+          <rect x="22" y="4"  width="2.5"  height="4"    rx="1.2" fill={T.ink} opacity=".35"/>
+          <rect x="2"  y="2"  width="13.5" height="8"    rx="1.5" fill={T.ink}/>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/* ─── AppHeader ────────────────────────────────────────────────────── */
+function AppHeader() {
+  return (
+    <div style={{ padding:'2px 20px 10px', display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
+      <div>
+        <div style={{ fontFamily:`'Novela Display',Georgia,serif`, fontSize:'30px', letterSpacing:'-0.025em', color: T.ink, lineHeight:1 }}>Stampt</div>
+        <div style={{ fontFamily:'DM Sans,sans-serif', fontSize:'11px', color: T.inkFaint, letterSpacing:'0.02em', marginTop:'3px' }}>Thursday, 19 June</div>
+      </div>
+      <div style={{
+        width:36, height:36, borderRadius:'50%',
+        background:'#1C2B4A',
+        display:'flex', alignItems:'center', justifyContent:'center',
+        cursor:'pointer',
+      }}>
+        {Icon.user('#F7F2E9')}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Perforated divider strip ─────────────────────────────────────── */
+function PerfStrip() {
+  const edgeStyle = (pos) => ({
+    position:'absolute', [pos]:-5, left:0, right:0, height:10,
+    backgroundImage:`radial-gradient(circle at 50% 50%, ${T.base} 4.5px, transparent 5px)`,
+    backgroundSize:'16px 10px', backgroundPosition:'8px 50%', backgroundRepeat:'repeat-x',
+  });
+  return (
+    <div style={{ position:'relative', height:18, background: T.baseDeep, flexShrink:0, margin:'4px 0' }}>
+      <div style={edgeStyle('top')}/>
+      <div style={edgeStyle('bottom')}/>
+    </div>
+  );
+}
+
+/* ─── Bottom navigation ────────────────────────────────────────────── */
+function BottomNav({ active='home' }) {
+  const NavItem = ({ id, icon, label }) => {
+    const isActive = active === id;
+    return (
+      <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'3px', cursor:'pointer', opacity: isActive ? 1 : 0.42, flex:1 }}>
+        <span style={{ color: isActive ? '#B5481E' : T.ink }}>{icon}</span>
+        <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:'9px', fontWeight:500, textTransform:'uppercase', letterSpacing:'0.14em', color: isActive ? '#B5481E' : T.inkMuted }}>{label}</span>
+      </div>
+    );
+  };
+
+  return (
+    <div style={{ height:80, background: T.base, borderTop:`1px solid ${T.borderFaint}`, display:'flex', alignItems:'flex-start', padding:'10px 0 0', flexShrink:0, position:'relative' }}>
+      <NavItem id="home"    icon={Icon.home()}  label="Home" />
+      <NavItem id="stamps"  icon={Icon.grid()}  label="Stamps" />
+
+      {/* Create — elevated */}
+      <div style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'3px', marginTop:'-20px', cursor:'pointer' }}>
+        <div style={{
+          width:52, height:52, borderRadius:'50%',
+          background:'#B5481E',
+          display:'flex', alignItems:'center', justifyContent:'center',
+          boxShadow:'0 4px 14px rgba(181,72,30,0.44)',
+        }}>
+          {Icon.plus('#F7F2E9')}
+        </div>
+        <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:'9px', fontWeight:500, textTransform:'uppercase', letterSpacing:'0.14em', color:'#B5481E' }}>Create</span>
+      </div>
+
+      <NavItem id="profile" icon={Icon.user()} label="Profile" />
+    </div>
+  );
+}
+
+/* ─── Populated home ───────────────────────────────────────────────── */
+function PopulatedHome() {
+  return (
+    <div style={{ display:'flex', flexDirection:'column', height:'100%' }}>
+      <StatusBar />
+      <AppHeader />
+      <PerfStrip />
+
+      {/* Section header */}
+      <div style={{ padding:'10px 20px 12px', display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
+        <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:'11px', fontWeight:500, textTransform:'uppercase', letterSpacing:'0.20em', color: T.inkFaint }}>My Collections</span>
+        <span style={{
+          fontFamily:'DM Sans,sans-serif', fontSize:'9.5px', fontWeight:500,
+          textTransform:'uppercase', letterSpacing:'0.14em',
+          background:'rgba(28,24,16,0.06)', color: T.inkMuted,
+          borderRadius:'1px', padding:'3px 8px', border:`1px solid rgba(28,24,16,0.09)`,
+        }}>{collections.length}</span>
+      </div>
+
+      {/* Collections grid — scrollable */}
+      <div style={{
+        flex:1, overflowY:'auto', padding:'0 16px 16px',
+        display:'grid', gridTemplateColumns:'1fr 1fr', gap:'11px',
+        alignContent:'start',
+      }}>
+        {collections.map(c => <CollectionCard key={c.id} {...c} />)}
+      </div>
+
+      <BottomNav active="home" />
+    </div>
+  );
+}
+
+/* ─── Empty / first-use state ──────────────────────────────────────── */
+function EmptyHome() {
+  const ghostMask = perfMask(5, 16);
+
+  const [pressed, setPressed] = React.useState(false);
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', height:'100%' }}>
+      <StatusBar />
+      <AppHeader />
+      <PerfStrip />
+
+      {/* Empty content */}
+      <div style={{
+        flex:1, display:'flex', flexDirection:'column',
+        alignItems:'center', justifyContent:'center',
+        padding:'0 36px 8px', gap:'28px', textAlign:'center',
+      }}>
+
+        {/* Ghost stamp outline */}
+        <div style={{
+          width:164, height:208,
+          background:'rgba(28,24,16,0.055)',
+          WebkitMask: ghostMask, mask: ghostMask,
+          display:'flex', alignItems:'center', justifyContent:'center',
+          flexShrink:0,
+        }}>
+          <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:'9px', fontWeight:500, textTransform:'uppercase', letterSpacing:'0.22em', color:'rgba(28,24,16,0.28)' }}>No stamps yet</span>
+        </div>
+
+        {/* Copy */}
+        <div style={{ display:'flex', flexDirection:'column', gap:'12px' }}>
+          <h1 style={{ fontFamily:`'Novela Display',Georgia,serif`, fontSize:'28px', lineHeight:1.15, letterSpacing:'-0.02em', color: T.ink }}>Your first stamp<br/>awaits.</h1>
+          <p style={{ fontFamily:'DM Sans,sans-serif', fontSize:'14px', lineHeight:1.68, color: T.inkMuted }}>Photograph something that caught your eye — a door, a plant, a dish. We'll turn it into a stamp.</p>
+        </div>
+
+        {/* CTA */}
+        <button
+          onPointerDown={() => setPressed(true)}
+          onPointerUp={() => setPressed(false)}
+          onPointerLeave={() => setPressed(false)}
+          style={{
+            width:'100%',
+            fontFamily:'DM Sans,sans-serif', fontSize:'13px', fontWeight:500,
+            textTransform:'uppercase', letterSpacing:'0.10em',
+            background:'#B5481E', color: T.base,
+            border:'2px solid #B5481E', borderRadius:'2px',
+            padding:'15px 24px', lineHeight:1, cursor:'pointer',
+            boxShadow: pressed ? 'none' : '0 3px 0 rgba(181,72,30,0.50)',
+            transform: pressed ? 'translateY(3px)' : 'translateY(0)',
+            transition:'transform 80ms, box-shadow 80ms',
+          }}
+        >
+          Create My First Stamp
+        </button>
+      </div>
+
+      <BottomNav active="home" />
+    </div>
+  );
+}
+
+/* ─── Phone frame wrapper ──────────────────────────────────────────── */
+function PhoneFrame({ label, children }) {
+  return (
+    <div className="frame-col">
+      <div className="frame-label">{label}</div>
+      <div className="phone-outer">
+        <div className="phone-screen">
+          <div className="dynamic-island" />
+          {children}
+          <div className="home-bar" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── App ──────────────────────────────────────────────────────────── */
+function App() {
+  return (
+    <div style={{ display:'flex', gap:'56px', alignItems:'flex-start' }}>
+      <PhoneFrame label="Populated State — 6 Collections">
+        <PopulatedHome />
+      </PhoneFrame>
+      <PhoneFrame label="Empty State — First Use">
+        <EmptyHome />
+      </PhoneFrame>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

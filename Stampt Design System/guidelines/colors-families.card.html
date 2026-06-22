@@ -1,0 +1,55 @@
+<!-- @dsCard group="Colors" viewport="700x260" name="Ink Families" subtitle="Forest · Terracotta · Indigo · Sepia" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--color-base); font-family: var(--font-body, 'DM Sans', sans-serif); padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+    .family { display: flex; align-items: center; gap: 12px; }
+    .fname  { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.16em; color: var(--color-ink-faint, #8C7E6E); min-width: 78px; }
+    .swatches { display: flex; gap: 6px; }
+    .swatch { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+    .block { width: 60px; height: 40px; border-radius: 2px; }
+    .hex   { font-family: var(--font-mono, monospace); font-size: 8px; color: var(--color-ink-faint); }
+  </style>
+</head>
+<body>
+  <div class="family">
+    <span class="fname">Forest</span>
+    <div class="swatches">
+      <div class="swatch"><div class="block" style="background:#1B4332;"></div><span class="hex">#1B4332</span></div>
+      <div class="swatch"><div class="block" style="background:#2D6A4F;"></div><span class="hex">#2D6A4F</span></div>
+      <div class="swatch"><div class="block" style="background:#386641;"></div><span class="hex">#386641</span></div>
+      <div class="swatch"><div class="block" style="background:#2E7D32;"></div><span class="hex">#2E7D32</span></div>
+      <div class="swatch"><div class="block" style="background:#355E3B;"></div><span class="hex">#355E3B</span></div>
+    </div>
+  </div>
+  <div class="family">
+    <span class="fname">Terracotta</span>
+    <div class="swatches">
+      <div class="swatch"><div class="block" style="background:#B5481E;"></div><span class="hex">#B5481E</span></div>
+      <div class="swatch"><div class="block" style="background:#C1561D;"></div><span class="hex">#C1561D</span></div>
+      <div class="swatch"><div class="block" style="background:#A8431F;"></div><span class="hex">#A8431F</span></div>
+      <div class="swatch"><div class="block" style="background:#9A3324;"></div><span class="hex">#9A3324</span></div>
+    </div>
+  </div>
+  <div class="family">
+    <span class="fname">Indigo</span>
+    <div class="swatches">
+      <div class="swatch"><div class="block" style="background:#1C2B4A;"></div><span class="hex">#1C2B4A</span></div>
+      <div class="swatch"><div class="block" style="background:#1B3A5C;"></div><span class="hex">#1B3A5C</span></div>
+      <div class="swatch"><div class="block" style="background:#24344D;"></div><span class="hex">#24344D</span></div>
+    </div>
+  </div>
+  <div class="family">
+    <span class="fname">Sepia</span>
+    <div class="swatches">
+      <div class="swatch"><div class="block" style="background:#5C4530;"></div><span class="hex">#5C4530</span></div>
+      <div class="swatch"><div class="block" style="background:#6B4423;"></div><span class="hex">#6B4423</span></div>
+      <div class="swatch"><div class="block" style="background:#4A3220;"></div><span class="hex">#4A3220</span></div>
+    </div>
+  </div>
+</body>
+</html>

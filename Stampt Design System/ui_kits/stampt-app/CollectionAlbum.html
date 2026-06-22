@@ -1,0 +1,563 @@
+<!-- @dsCard group="Stampt App" viewport="960x940" name="Collection Album" subtitle="Passport stamp grid · Cover stamp · Add stamp action" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Stampt — Collection Album</title>
+  <link rel="stylesheet" href="../../styles.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #DDD6CC;
+      width: max-content; min-width: 100%; min-height: 100vh;
+      display: flex; align-items: flex-start;
+      gap: 56px; padding: 52px 56px; box-sizing: border-box;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+    .frame-col { display:flex; flex-direction:column; align-items:center; gap:14px; flex:none; }
+    .frame-label { font-family:'DM Sans',system-ui,sans-serif; font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:0.20em; color:rgba(28,24,16,0.40); }
+    .phone-outer { width:393px; background:#18150F; border-radius:54px; padding:14px; box-shadow:0 0 0 1px rgba(255,255,255,0.07),inset 0 0 0 1px rgba(255,255,255,0.04),0 48px 80px rgba(0,0,0,0.38),0 20px 36px rgba(0,0,0,0.22); }
+    .phone-screen { width:100%; height:780px; border-radius:42px; overflow:hidden; background:#F7F2E9; position:relative; display:flex; flex-direction:column; }
+    .dynamic-island { position:absolute; top:13px; left:50%; transform:translateX(-50%); width:120px; height:34px; background:#18150F; border-radius:20px; z-index:30; pointer-events:none; }
+    .home-bar { position:absolute; bottom:9px; left:50%; transform:translateX(-50%); width:134px; height:5px; background:rgba(28,24,16,0.18); border-radius:3px; z-index:30; pointer-events:none; }
+    .scroller { scrollbar-width:none; }
+    .scroller::-webkit-scrollbar { display:none; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+/* ─── Tokens ────────────────────────────────────────────────────── */
+const T = {
+  base:'#F7F2E9', baseDeep:'#EDE5D0', baseStamp:'#F0EAD6',
+  ink:'#1C1810',  inkMuted:'#4A4236', inkFaint:'#8C7E6E',
+  border:'#C8BEA8', borderFaint:'#E0D8C8',
+};
+
+const INK_C  = '#1B4332';
+const INK_SH = 'rgba(27,67,50,0.40)';
+const TERRA  = '#B5481E';
+const SERIES = 'Japan Collection';
+const COLL   = 'Kyoto, November';
+
+const STAMPS = [
+  { id:1, subject:'Kinkaku-ji',    location:'Kyoto',      year:'2025', denom:'50', serial:'001' },
+  { id:2, subject:'Bamboo Grove',  location:'Arashiyama', year:'2025', denom:'35', serial:'002' },
+  { id:3, subject:'Autumn Maple',  location:'Eikan-do',   year:'2025', denom:'28', serial:'003' },
+  { id:4, subject:'Stone Lantern', location:'Fushimi',    year:'2025', denom:'22', serial:'004' },
+  { id:5, subject:'Rain & Moss',   location:'Ohara',      year:'2025', denom:'18', serial:'005' },
+  { id:6, subject:'Pagoda, Dusk',  location:'Tofuku-ji',  year:'2025', denom:'44', serial:'006' },
+  { id:7, subject:'Mountain Mist', location:'Kurama',     year:'2025', denom:'30', serial:'007' },
+];
+
+/* unique illustration hatching per stamp */
+const HATCHES = [
+  { a1:45,  a2:-45,  d:8  },
+  { a1:90,  a2:null, d:9  },
+  { a1:30,  a2:null, d:7  },
+  { a1:0,   a2:null, d:12 },
+  { a1:60,  a2:-60,  d:10 },
+  { a1:-40, a2:null, d:8  },
+  { a1:15,  a2:105,  d:9  },
+];
+
+/* stamp size presets
+   SM (grid): 108 × 174 px
+   LG (cover hero): 144 × 233 px
+   h = pr*2 + ip*2 + hh + hg + ph + fg + fh  */
+const SM = { w:108, pr:3.5, pg:12, ip:8,  cw:85,  ph:100, hh:11, hg:3, fh:32, fg:5, h:174 };
+const LG = { w:144, pr:5,   pg:15, ip:10, cw:114, ph:135, hh:14, hg:5, fh:43, fg:6, h:233 };
+
+/* album page paper style (ruled cream) */
+const PAGE_BG = {
+  background: T.baseStamp,
+  backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(28,24,16,0.032) 31px, rgba(28,24,16,0.032) 32px)',
+};
+
+/* ─── Perforation mask ──────────────────────────────────────────── */
+function perfMask(r, g) {
+  return [
+    `radial-gradient(circle at 50% 0,   transparent calc(${r}px - .5px),#000 ${r}px) calc(${g}px/2) 0/${g}px ${r*2}px repeat-x`,
+    `radial-gradient(circle at 50% 100%,transparent calc(${r}px - .5px),#000 ${r}px) calc(${g}px/2) 100%/${g}px ${r*2}px repeat-x`,
+    `radial-gradient(circle at 0 50%,   transparent calc(${r}px - .5px),#000 ${r}px) 0 calc(${g}px/2)/${r*2}px ${g}px repeat-y`,
+    `radial-gradient(circle at 100% 50%,transparent calc(${r}px - .5px),#000 ${r}px) 100% calc(${g}px/2)/${r*2}px ${g}px repeat-y`,
+    `linear-gradient(#000,#000) ${r}px ${r}px/calc(100% - ${r*2}px) calc(100% - ${r*2}px) no-repeat`,
+  ].join(', ');
+}
+
+/* ─── Status bar ────────────────────────────────────────────────── */
+function StatusBar() {
+  return (
+    <div style={{ height:50, flexShrink:0, display:'flex', alignItems:'flex-end', justifyContent:'space-between', padding:'0 28px 8px' }}>
+      <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:14, fontWeight:600, color:T.ink, letterSpacing:'-0.01em' }}>9:41</span>
+      <div style={{ display:'flex', gap:6, alignItems:'center' }}>
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="none">
+          <rect x="0"    y="6"   width="3" height="6"    rx=".8" fill={T.ink} opacity=".30"/>
+          <rect x="4.5"  y="4"   width="3" height="8"    rx=".8" fill={T.ink} opacity=".30"/>
+          <rect x="9"    y="1.5" width="3" height="10.5" rx=".8" fill={T.ink} opacity=".55"/>
+          <rect x="13.5" y="0"   width="3" height="12"   rx=".8" fill={T.ink}/>
+        </svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
+          <path d="M8 9.5a1 1 0 110 2 1 1 0 010-2z" fill={T.ink}/>
+          <path d="M5.1 7A4.1 4.1 0 0110.9 7" stroke={T.ink} strokeWidth="1.3" strokeLinecap="round"/>
+          <path d="M2.3 4.2A8.2 8.2 0 0113.7 4.2" stroke={T.ink} strokeWidth="1.3" strokeLinecap="round" opacity=".38"/>
+        </svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+          <rect x=".6" y=".6" width="20.8" height="10.8" rx="2.4" stroke={T.ink} strokeOpacity=".35" strokeWidth="1.2"/>
+          <rect x="22" y="4"  width="2.5"  height="4"    rx="1.2" fill={T.ink} opacity=".28"/>
+          <rect x="2"  y="2"  width="14"   height="8"    rx="1.5" fill={T.ink}/>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Icons ─────────────────────────────────────────────────────── */
+function IconBack() {
+  return <svg width="10" height="17" viewBox="0 0 10 17" fill="none"><path d="M8.5 1.5L2 8.5l6.5 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+}
+function IconMore() {
+  return <svg width="18" height="5" viewBox="0 0 18 5"><circle cx="2" cy="2.5" r="2" fill="currentColor"/><circle cx="9" cy="2.5" r="2" fill="currentColor"/><circle cx="16" cy="2.5" r="2" fill="currentColor"/></svg>;
+}
+function IconStar({ filled=false, color=T.border, size=13 }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill={filled?color:'none'} stroke={color} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>;
+}
+function IconPlus({ color='currentColor', size=20 }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>;
+}
+function IconHome() {
+  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>;
+}
+function IconGrid() {
+  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>;
+}
+function IconUser() {
+  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>;
+}
+
+/* ─── Perf strip ────────────────────────────────────────────────── */
+function PerfStrip() {
+  const e = pos => ({
+    position:'absolute', [pos]:-5, left:0, right:0, height:10,
+    backgroundImage:`radial-gradient(circle at 50% 50%, ${T.base} 4px, transparent 4.5px)`,
+    backgroundSize:'16px 10px', backgroundPosition:'8px 50%', backgroundRepeat:'repeat-x',
+  });
+  return (
+    <div style={{ position:'relative', height:14, background:T.baseDeep, flexShrink:0 }}>
+      <div style={e('top')}/><div style={e('bottom')}/>
+    </div>
+  );
+}
+
+/* ─── Bottom nav ────────────────────────────────────────────────── */
+function BottomNav() {
+  const Item = ({ icon, label, active }) => (
+    <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:3, flex:1, opacity:active?1:0.38, cursor:'pointer' }}>
+      <span style={{ color:active?TERRA:T.ink }}>{icon}</span>
+      <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:9, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.14em', color:active?TERRA:T.inkMuted }}>{label}</span>
+    </div>
+  );
+  return (
+    <div style={{ height:80, background:T.base, borderTop:`1px solid ${T.borderFaint}`, display:'flex', alignItems:'flex-start', padding:'10px 0 0', flexShrink:0 }}>
+      <Item icon={<IconHome/>} label="Home" active={false}/>
+      <Item icon={<IconGrid/>} label="Stamps" active={true}/>
+      <div style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:3, marginTop:-20, cursor:'pointer' }}>
+        <div style={{ width:52, height:52, borderRadius:'50%', background:TERRA, display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 4px 14px rgba(181,72,30,0.44)' }}>
+          <IconPlus color={T.base} size={24}/>
+        </div>
+        <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:9, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.14em', color:TERRA }}>Create</span>
+      </div>
+      <Item icon={<IconUser/>} label="Profile" active={false}/>
+    </div>
+  );
+}
+
+/* ─── Album mount corners (4 L-brackets) ───────────────────────── */
+function MountCorners({ size=11, color=T.border, thick=1.5 }) {
+  const b = `${thick}px solid ${color}`;
+  return (
+    <>
+      <div style={{ position:'absolute', top:0, left:0,   width:size, height:size, borderTop:b, borderLeft:b,  pointerEvents:'none' }}/>
+      <div style={{ position:'absolute', top:0, right:0,  width:size, height:size, borderTop:b, borderRight:b, pointerEvents:'none' }}/>
+      <div style={{ position:'absolute', bottom:0, left:0,  width:size, height:size, borderBottom:b, borderLeft:b,  pointerEvents:'none' }}/>
+      <div style={{ position:'absolute', bottom:0, right:0, width:size, height:size, borderBottom:b, borderRight:b, pointerEvents:'none' }}/>
+    </>
+  );
+}
+
+/* ─── Stamp thumbnail ───────────────────────────────────────────── */
+function StampThumb({ stamp, hatch, sz=SM }) {
+  const mask = perfMask(sz.pr, sz.pg);
+  const isLG = sz === LG;
+  return (
+    <div style={{ filter:`drop-shadow(1px ${isLG?5:3}px ${isLG?18:10}px ${INK_SH})` }}>
+      <div style={{ width:sz.w, height:sz.h, background:T.baseStamp, WebkitMask:mask, mask, position:'relative', display:'flex', flexDirection:'column' }}>
+        <div style={{ flex:1, margin:sz.pr, padding:sz.ip, display:'flex', flexDirection:'column' }}>
+
+          {/* Series header */}
+          <div style={{ flexShrink:0, height:sz.hh, display:'flex', alignItems:'center', borderBottom:`0.5px solid ${INK_C}1E`, marginBottom:sz.hg }}>
+            <span style={{ fontFamily:'DM Mono,monospace', fontSize:isLG?7.5:6, letterSpacing:'0.26em', textTransform:'uppercase', color:INK_C, opacity:0.40, overflow:'hidden', whiteSpace:'nowrap' }}>{SERIES}</span>
+          </div>
+
+          {/* Engraved illustration */}
+          <div style={{ flexShrink:0, width:sz.cw, height:sz.ph, background:T.baseStamp, marginBottom:sz.fg, position:'relative', overflow:'hidden' }}>
+            <div style={{ position:'absolute', inset:0, backgroundImage:`repeating-linear-gradient(${hatch.a1}deg,${INK_C} 0,${INK_C} 0.5px,transparent 0,transparent ${hatch.d}px)`, opacity:0.22 }}/>
+            {hatch.a2 != null && <div style={{ position:'absolute', inset:0, backgroundImage:`repeating-linear-gradient(${hatch.a2}deg,${INK_C} 0,${INK_C} 0.5px,transparent 0,transparent ${hatch.d*1.5}px)`, opacity:0.10 }}/>}
+            <div style={{ position:'absolute', inset:0, background:`radial-gradient(ellipse at 50% 50%, transparent 42%, ${INK_C}0E 100%)`, pointerEvents:'none' }}/>
+          </div>
+
+          {/* Footer */}
+          <div style={{ flex:1, borderTop:`0.5px solid ${INK_C}18`, paddingTop:isLG?7:5, display:'flex', flexDirection:'column', gap:2, overflow:'hidden' }}>
+            <span style={{ fontFamily:`'Novela Display',Georgia,serif`, fontSize:isLG?16:12, fontStyle:'italic', lineHeight:1.2, color:INK_C, letterSpacing:'-0.01em', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{stamp.subject}</span>
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline' }}>
+              <span style={{ fontFamily:'DM Mono,monospace', fontSize:isLG?6.5:5.5, letterSpacing:'0.14em', textTransform:'uppercase', color:INK_C, opacity:0.38 }}>{stamp.location}</span>
+              <span style={{ fontFamily:'DM Mono,monospace', fontSize:isLG?15:11, fontWeight:600, color:INK_C, opacity:0.50, letterSpacing:'-0.01em' }}>{stamp.denom}</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Cover / hero stamp section ────────────────────────────────── */
+const FEAT_W = 194;  /* mount frame total width  (144px stamp + 25px each side) */
+const FEAT_H = LG.h + 28; /* 261 — stamp 233 + 14px top + 14px bottom */
+
+function FeaturedSection({ stamp, hatch, onChangeCover }) {
+  return (
+    <div style={{ padding:'18px 20px 0' }}>
+
+      {/* Label row */}
+      <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:13 }}>
+        <div style={{ display:'flex', alignItems:'center', gap:5, flexShrink:0 }}>
+          <IconStar filled={true} color={INK_C} size={10}/>
+          <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:8.5, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.26em', color:INK_C, opacity:0.70 }}>Cover Stamp</span>
+        </div>
+        <div style={{ flex:1, height:1, background:T.borderFaint }}/>
+        <button onClick={onChangeCover} style={{ flexShrink:0, background:'none', border:`1px solid ${T.borderFaint}`, borderRadius:2, fontFamily:'DM Sans,sans-serif', fontSize:8, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.16em', color:T.inkFaint, padding:'4px 10px', cursor:'pointer' }}>Change</button>
+      </div>
+
+      {/* Centred mount + stamp */}
+      <div style={{ display:'flex', justifyContent:'center' }}>
+        <div style={{ position:'relative', width:FEAT_W, height:FEAT_H }}>
+          <MountCorners size={14} color={INK_C} thick={1.8}/>
+          <div style={{ position:'absolute', left:'50%', top:14, transform:'translateX(-50%)' }}>
+            <StampThumb stamp={stamp} hatch={hatch} sz={LG}/>
+          </div>
+        </div>
+      </div>
+
+      {/* Caption */}
+      <div style={{ textAlign:'center', marginTop:9, paddingBottom:12 }}>
+        <div style={{ fontFamily:`'Novela Display',Georgia,serif`, fontSize:18, fontStyle:'italic', color:T.ink, letterSpacing:'-0.02em', lineHeight:1.15 }}>{stamp.subject}</div>
+        <div style={{ fontFamily:'DM Mono,monospace', fontSize:7, letterSpacing:'0.18em', textTransform:'uppercase', color:T.inkFaint, marginTop:4, opacity:0.72 }}>{stamp.location} · {stamp.year} · #{stamp.serial}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Grid browse cell ──────────────────────────────────────────── */
+function BrowseCell({ stamp, hatch }) {
+  const [pressed, setPressed] = React.useState(false);
+  return (
+    <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+      <div
+        style={{ position:'relative', height:SM.h + 24, cursor:'pointer', transform:pressed?'scale(0.97)':'scale(1)', transition:'transform 80ms ease' }}
+        onPointerDown={() => setPressed(true)}
+        onPointerUp={() => setPressed(false)}
+        onPointerLeave={() => setPressed(false)}
+      >
+        <MountCorners size={10} color={T.border} thick={1.4}/>
+        <div style={{ position:'absolute', left:'50%', top:'50%', transform:'translate(-50%,-50%)' }}>
+          <StampThumb stamp={stamp} hatch={hatch} sz={SM}/>
+        </div>
+      </div>
+      <div>
+        <div style={{ fontFamily:'DM Mono,monospace', fontSize:6.5, letterSpacing:'0.14em', textTransform:'uppercase', color:T.inkFaint, opacity:0.55, marginBottom:2 }}>#{stamp.serial}</div>
+        <div style={{ fontFamily:`'Novela Display',Georgia,serif`, fontSize:12, fontStyle:'italic', lineHeight:1.25, color:T.ink }}>{stamp.subject}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Add stamp ghost cell ──────────────────────────────────────── */
+function AddStampCell() {
+  const [pressed, setPressed] = React.useState(false);
+  const mask = perfMask(SM.pr, SM.pg);
+  return (
+    <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+      <div style={{ position:'relative', height:SM.h + 24 }}>
+        <MountCorners size={10} color={`${INK_C}25`} thick={1.2}/>
+        <div style={{ position:'absolute', left:'50%', top:'50%', transform:'translate(-50%,-50%)' }}>
+          <button
+            onPointerDown={() => setPressed(true)}
+            onPointerUp={() => setPressed(false)}
+            onPointerLeave={() => setPressed(false)}
+            style={{ background:'none', border:'none', cursor:'pointer', padding:0, transform:pressed?'scale(0.96)':'scale(1)', transition:'transform 80ms ease' }}
+          >
+            {/* masked background */}
+            <div style={{ position:'relative', width:SM.w, height:SM.h }}>
+              <div style={{ position:'absolute', inset:0, WebkitMask:mask, mask, background:pressed?`${INK_C}14`:`${INK_C}07` }}/>
+              {/* dashed inner border */}
+              <svg width={SM.w} height={SM.h} style={{ position:'absolute', inset:0 }}>
+                <rect x={SM.pr+3} y={SM.pr+3} width={SM.w-(SM.pr+3)*2} height={SM.h-(SM.pr+3)*2}
+                  fill="none" stroke={INK_C} strokeOpacity="0.24" strokeWidth="1" strokeDasharray="4 5"/>
+              </svg>
+              {/* content */}
+              <div style={{ position:'absolute', inset:0, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:10 }}>
+                <div style={{ width:34, height:34, borderRadius:'50%', background:`${INK_C}10`, border:`1px solid ${INK_C}28`, display:'flex', alignItems:'center', justifyContent:'center' }}>
+                  <IconPlus color={INK_C} size={15}/>
+                </div>
+                <div style={{ textAlign:'center' }}>
+                  <div style={{ fontFamily:'DM Sans,sans-serif', fontSize:8, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.22em', color:INK_C, opacity:0.52 }}>Add Stamp</div>
+                  <div style={{ fontFamily:'DM Mono,monospace', fontSize:6.5, letterSpacing:'0.08em', color:INK_C, opacity:0.30, marginTop:3 }}>Camera · Upload</div>
+                </div>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+      <div style={{ height:28 }}/>{/* spacer matching caption height */}
+    </div>
+  );
+}
+
+/* ─── Cover-selection grid cell ─────────────────────────────────── */
+function SelectCell({ stamp, hatch, isCover, onSelect }) {
+  const [pressed, setPressed] = React.useState(false);
+  const mc = isCover ? INK_C : T.border;
+  return (
+    <div
+      style={{ display:'flex', flexDirection:'column', gap:8, cursor:'pointer', transform:pressed?'scale(0.97)':'scale(1)', transition:'transform 80ms ease' }}
+      onPointerDown={() => setPressed(true)}
+      onPointerUp={() => { setPressed(false); onSelect(); }}
+      onPointerLeave={() => setPressed(false)}
+    >
+      <div style={{ position:'relative', height:SM.h + 24 }}>
+        <MountCorners size={10} color={mc} thick={isCover?2:1.4}/>
+        {/* Star badge — top right of mount area */}
+        <div style={{ position:'absolute', top:3, right:3, zIndex:5, width:20, height:20, borderRadius:'50%', background:isCover?INK_C:'rgba(28,24,16,0.06)', border:`1.5px solid ${mc}`, display:'flex', alignItems:'center', justifyContent:'center' }}>
+          <IconStar filled={isCover} color={isCover?T.baseStamp:T.border} size={9}/>
+        </div>
+        <div style={{ position:'absolute', left:'50%', top:'50%', transform:'translate(-50%,-50%)', opacity:isCover?1:0.65 }}>
+          <StampThumb stamp={stamp} hatch={hatch} sz={SM}/>
+        </div>
+      </div>
+      <div>
+        <div style={{ fontFamily:'DM Mono,monospace', fontSize:6.5, letterSpacing:'0.14em', textTransform:'uppercase', color:isCover?INK_C:T.inkFaint, opacity:0.65, marginBottom:2 }}>#{stamp.serial}</div>
+        <div style={{ fontFamily:`'Novela Display',Georgia,serif`, fontSize:12, fontStyle:'italic', lineHeight:1.25, color:isCover?T.ink:T.inkMuted }}>{stamp.subject}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Action sheet ──────────────────────────────────────────────── */
+function SheetRow({ label, color=T.ink, onPress }) {
+  const [p, setP] = React.useState(false);
+  return (
+    <button onPointerDown={() => setP(true)} onPointerUp={() => { setP(false); onPress?.(); }} onPointerLeave={() => setP(false)}
+      style={{ width:'100%', padding:'14px 20px', background:p?T.baseDeep:'none', border:'none', textAlign:'left', cursor:'pointer', fontFamily:'DM Sans,sans-serif', fontSize:14, color, transition:'background 80ms', display:'block' }}>
+      {label}
+    </button>
+  );
+}
+
+function ActionSheet({ onClose, onSetCover }) {
+  return (
+    <div style={{ position:'absolute', inset:0, zIndex:50, background:'rgba(28,24,16,0.38)', display:'flex', alignItems:'flex-end' }} onClick={onClose}>
+      <div style={{ width:'100%', background:T.base, borderRadius:'16px 16px 0 0', overflow:'hidden' }} onClick={e => e.stopPropagation()}>
+        <div style={{ display:'flex', justifyContent:'center', padding:'10px 0 4px' }}>
+          <div style={{ width:40, height:4, borderRadius:2, background:T.border }}/>
+        </div>
+        <div style={{ padding:'8px 20px 14px', borderBottom:`1px solid ${T.borderFaint}` }}>
+          <div style={{ fontFamily:`'Novela Display',Georgia,serif`, fontSize:17, fontStyle:'italic', color:T.ink }}>{COLL}</div>
+          <div style={{ fontFamily:'DM Mono,monospace', fontSize:8, letterSpacing:'0.16em', textTransform:'uppercase', color:T.inkFaint, marginTop:3 }}>{SERIES} · {STAMPS.length} stamps</div>
+        </div>
+        <SheetRow label="Set Cover Stamp"      onPress={onSetCover}/>
+        <SheetRow label="Rename Collection"    onPress={onClose}/>
+        <SheetRow label="Share Collection"     onPress={onClose}/>
+        <SheetRow label="Export All Stamps"    onPress={onClose}/>
+        <div style={{ height:1, background:T.borderFaint, margin:'4px 20px' }}/>
+        <SheetRow label="Delete Collection" color="#B5481E" onPress={onClose}/>
+        <div style={{ padding:'6px 20px 36px' }}>
+          <button onClick={onClose} style={{ width:'100%', padding:'13px', background:'rgba(28,24,16,0.05)', border:'none', borderRadius:2, cursor:'pointer', fontFamily:'DM Sans,sans-serif', fontSize:14, color:T.inkMuted }}>Cancel</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Album browse screen ───────────────────────────────────────── */
+function AlbumBrowse({ coverId, onOptions }) {
+  const cover      = STAMPS.find(s => s.id === coverId);
+  const gridStamps = STAMPS.filter(s => s.id !== coverId);
+  return (
+    <div style={{ display:'flex', flexDirection:'column', height:'100%' }}>
+      <StatusBar/>
+
+      {/* Nav */}
+      <div style={{ height:52, flexShrink:0, display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 20px', borderBottom:`1px solid ${T.borderFaint}` }}>
+        <button style={{ width:36, height:36, borderRadius:'50%', background:'rgba(28,24,16,0.06)', border:'none', color:T.inkMuted, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}>
+          <IconBack/>
+        </button>
+        <div style={{ textAlign:'center', flex:1, padding:'0 12px' }}>
+          <div style={{ fontFamily:`'Novela Display',Georgia,serif`, fontSize:18, fontStyle:'italic', color:T.ink, letterSpacing:'-0.02em', lineHeight:1 }}>{COLL}</div>
+          <div style={{ fontFamily:'DM Mono,monospace', fontSize:7.5, letterSpacing:'0.18em', textTransform:'uppercase', color:T.inkFaint, marginTop:3, opacity:0.72 }}>{SERIES} · {STAMPS.length} stamps</div>
+        </div>
+        <button onClick={onOptions} style={{ width:36, height:36, borderRadius:'50%', background:'rgba(28,24,16,0.06)', border:'none', color:T.inkMuted, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}>
+          <IconMore/>
+        </button>
+      </div>
+
+      <PerfStrip/>
+
+      {/* Album page (scrollable) */}
+      <div className="scroller" style={{ flex:1, overflowY:'auto', ...PAGE_BG }}>
+
+        <FeaturedSection stamp={cover} hatch={HATCHES[coverId-1]} onChangeCover={onOptions}/>
+
+        {/* Page rule with label */}
+        <div style={{ margin:'0 20px', display:'flex', alignItems:'center', gap:12, padding:'4px 0' }}>
+          <div style={{ flex:1, height:1, background:T.borderFaint }}/>
+          <span style={{ fontFamily:'DM Mono,monospace', fontSize:6.5, letterSpacing:'0.22em', textTransform:'uppercase', color:T.inkFaint, opacity:0.48, whiteSpace:'nowrap' }}>Page I · {SERIES}</span>
+          <div style={{ flex:1, height:1, background:T.borderFaint }}/>
+        </div>
+
+        {/* Stamp grid */}
+        <div style={{ padding:'10px 20px 0', display:'grid', gridTemplateColumns:'1fr 1fr', gap:'8px 12px' }}>
+          {gridStamps.map(s => <BrowseCell key={s.id} stamp={s} hatch={HATCHES[s.id-1]}/>)}
+          <AddStampCell/>
+        </div>
+
+        {/* Page footer */}
+        <div style={{ padding:'16px 0 24px', textAlign:'center' }}>
+          <span style={{ fontFamily:'DM Mono,monospace', fontSize:7, letterSpacing:'0.22em', textTransform:'uppercase', color:T.inkFaint, opacity:0.36 }}>I · 2025 · {STAMPS.length} / {STAMPS.length}</span>
+        </div>
+      </div>
+
+      <BottomNav/>
+    </div>
+  );
+}
+
+/* ─── Cover selection screen ────────────────────────────────────── */
+function CoverSelection({ coverId, onSelect, onCancel }) {
+  const [selId, setSelId] = React.useState(coverId);
+  const changed = selId !== coverId;
+  return (
+    <div style={{ display:'flex', flexDirection:'column', height:'100%' }}>
+      <StatusBar/>
+
+      {/* Nav */}
+      <div style={{ height:52, flexShrink:0, display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 20px', borderBottom:`1px solid ${T.borderFaint}` }}>
+        <button onClick={onCancel} style={{ background:'none', border:'none', cursor:'pointer', fontFamily:'DM Sans,sans-serif', fontSize:14, color:T.inkFaint, padding:'4px 0' }}>Cancel</button>
+        <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:11, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.22em', color:T.inkFaint }}>Choose Cover</span>
+        <button onClick={() => onSelect(selId)} style={{ background:'none', border:'none', cursor:'pointer', fontFamily:'DM Sans,sans-serif', fontSize:14, fontWeight:500, color:changed?INK_C:T.inkFaint, padding:'4px 0', transition:'color 150ms' }}>Done</button>
+      </div>
+
+      {/* Instruction */}
+      <div style={{ padding:'10px 20px 11px', background:T.base, flexShrink:0, borderBottom:`1px solid ${T.borderFaint}` }}>
+        <span style={{ fontFamily:'DM Sans,sans-serif', fontSize:11.5, lineHeight:1.5, color:T.inkFaint }}>Tap any stamp to set it as your collection cover.</span>
+      </div>
+
+      <PerfStrip/>
+
+      {/* All stamps grid — interactive */}
+      <div className="scroller" style={{ flex:1, overflowY:'auto', ...PAGE_BG }}>
+        <div style={{ padding:'14px 20px 28px', display:'grid', gridTemplateColumns:'1fr 1fr', gap:'8px 12px' }}>
+          {STAMPS.map(s => (
+            <SelectCell
+              key={s.id}
+              stamp={s}
+              hatch={HATCHES[s.id-1]}
+              isCover={s.id === selId}
+              onSelect={() => setSelId(s.id)}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Stateful album (Frame 1) ──────────────────────────────────── */
+function AlbumScreen() {
+  const [coverId, setCoverId] = React.useState(1);
+  const [mode, setMode]       = React.useState('browse');
+  return (
+    <div style={{ position:'relative', height:'100%', display:'flex', flexDirection:'column', overflow:'hidden' }}>
+      {mode === 'cover-select' ? (
+        <CoverSelection
+          coverId={coverId}
+          onSelect={id => { setCoverId(id); setMode('browse'); }}
+          onCancel={() => setMode('browse')}
+        />
+      ) : (
+        <AlbumBrowse
+          coverId={coverId}
+          onOptions={() => setMode(m => m === 'options' ? 'browse' : 'options')}
+        />
+      )}
+      {mode === 'options' && (
+        <ActionSheet
+          onClose={() => setMode('browse')}
+          onSetCover={() => setMode('cover-select')}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ─── Phone frame ───────────────────────────────────────────────── */
+function PhoneFrame({ label, children }) {
+  return (
+    <div className="frame-col">
+      <div className="frame-label">{label}</div>
+      <div className="phone-outer">
+        <div className="phone-screen">
+          <div className="dynamic-island"/>
+          {children}
+          <div className="home-bar"/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── App ───────────────────────────────────────────────────────── */
+function App() {
+  const [coverId2, setCoverId2] = React.useState(4); /* Frame 2 demo starts on stamp 4 */
+  return (
+    <div style={{ display:'flex', gap:56, alignItems:'flex-start' }}>
+
+      <PhoneFrame label="09 — Collection Album · Browse + Sheet">
+        <AlbumScreen/>
+      </PhoneFrame>
+
+      <PhoneFrame label="10 — Album · Cover Selection">
+        <CoverSelection
+          coverId={coverId2}
+          onSelect={id => setCoverId2(id)}
+          onCancel={() => {}}
+        />
+      </PhoneFrame>
+
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<!-- @template name="Stamp Collection Album" description="A full-page grid of stamps organized as a collection album. Edit the collection name, stamp labels, series, and denominations directly." -->
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+  <script src="./ds-base.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #EDE5D0; font-family: 'DM Sans', system-ui, sans-serif; color: #1C1810; min-height: 100vh; }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+  </style>
+</helmet>
+
+<div style="max-width:900px; margin:0 auto; padding:64px 48px 96px;">
+
+  <!-- ALBUM HEADER -->
+  <header style="display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:0; padding-bottom:28px; border-bottom:2px solid #1C1810;">
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <span style="font-family:'DM Sans',sans-serif; font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:0.26em; color:#8C7E6E;">My Collections</span>
+      <h1 style="font-family:'Novela Display',Georgia,serif; font-size:52px; line-height:1.0; letter-spacing:-0.025em; color:#1C1810;">Kyoto, November</h1>
+      <div style="display:flex; align-items:center; gap:16px; margin-top:4px;">
+        <span style="font-family:'DM Sans',sans-serif; font-size:12px; font-weight:500; color:#8C7E6E;">Japan Collection · 7 Stamps</span>
+        <span style="display:inline-block; width:4px; height:4px; border-radius:50%; background:#C8BEA8;"></span>
+        <span style="font-family:'DM Mono',monospace; font-size:11px; color:#8C7E6E; letter-spacing:0.06em;">XI·2025</span>
+      </div>
+    </div>
+    <!-- Postmark -->
+    <div style="opacity:0.28; flex-shrink:0;">
+      <div style="width:80px; height:80px; border-radius:50%; border:2.5px solid #1C1810; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; position:relative;">
+        <div style="position:absolute; inset:6px; border-radius:50%; border:1px solid rgba(28,24,16,0.4);"></div>
+        <span style="font-family:'DM Sans',sans-serif; font-size:8px; font-weight:600; text-transform:uppercase; letter-spacing:0.20em; color:#1C1810; position:relative;">Stampt</span>
+        <div style="position:relative; display:flex; flex-direction:column; gap:2.5px; width:30px;">
+          <span style="display:block; height:1.5px; background:#1C1810; opacity:0.6;"></span>
+          <span style="display:block; height:1.5px; background:#1C1810; opacity:0.6;"></span>
+          <span style="display:block; height:1.5px; background:#1C1810; opacity:0.6;"></span>
+        </div>
+        <span style="font-family:'DM Mono',monospace; font-size:7px; letter-spacing:0.12em; color:#4A4236; position:relative;">XI·2025</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- PERF DIVIDER -->
+  <div style="position:relative; height:20px; background:#D8D0BA; margin:0 0 48px;">
+    <div style="position:absolute; top:-5px; left:0; right:0; height:10px; background-image:radial-gradient(circle at 50% 50%, #EDE5D0 4.5px, transparent 5px); background-size:16px 10px; background-position:8px 50%; background-repeat:repeat-x;"></div>
+    <div style="position:absolute; bottom:-5px; left:0; right:0; height:10px; background-image:radial-gradient(circle at 50% 50%, #EDE5D0 4.5px, transparent 5px); background-size:16px 10px; background-position:8px 50%; background-repeat:repeat-x;"></div>
+  </div>
+
+  <!-- STAMP GRID -->
+  <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:32px 24px; align-items:start;">
+
+    <!-- STAMP 1 — Forest -->
+    <div style="filter:drop-shadow(2px 3px 10px rgba(27,67,50,0.28)); cursor:pointer;">
+      <div style="background:#F0EAD6; padding:11px 11px 13px; display:flex; flex-direction:column; gap:8px; -webkit-mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat; mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat;">
+        <div style="width:100%; aspect-ratio:4/5; position:relative; overflow:hidden; background:rgba(27,67,50,0.06);">
+          <div style="position:absolute; inset:0; background-image:repeating-linear-gradient(45deg,#1B4332 0,#1B4332 .5px,transparent 0,transparent 50%),repeating-linear-gradient(-45deg,#1B4332 0,#1B4332 .5px,transparent 0,transparent 50%); background-size:8px 8px; opacity:0.13;"></div>
+          <span style="position:absolute; top:8px; left:0; right:0; text-align:center; font-family:'DM Sans',sans-serif; font-size:6.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.22em; color:#1B4332; opacity:0.5;">Japan Collection</span>
+          <span style="position:absolute; bottom:8px; right:9px; font-family:'DM Mono',monospace; font-size:8px; color:#1B4332; opacity:0.4; font-weight:400;">#001</span>
+        </div>
+        <div style="border-top:1px solid rgba(27,67,50,0.18); padding-top:7px; display:flex; flex-direction:column; gap:2px;">
+          <span style="font-family:'DM Sans',sans-serif; font-size:7.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.20em; color:#1B4332; opacity:0.60;">Archive Series 01</span>
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span style="font-family:'Novela Display',Georgia,serif; font-size:17px; color:#1B4332; line-height:1.1; letter-spacing:-0.01em;">Kinkaku-ji</span>
+            <span style="font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; color:#1B4332;">50</span>
+          </div>
+          <span style="font-family:'DM Sans',sans-serif; font-size:7px; font-weight:500; text-transform:uppercase; letter-spacing:0.16em; color:#1B4332; opacity:0.50;">Stampt · XI·2025</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAMP 2 — Terracotta -->
+    <div style="filter:drop-shadow(2px 3px 10px rgba(181,72,30,0.28)); cursor:pointer; margin-top:20px;">
+      <div style="background:#F0EAD6; padding:11px 11px 13px; display:flex; flex-direction:column; gap:8px; -webkit-mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat; mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat;">
+        <div style="width:100%; aspect-ratio:4/5; position:relative; overflow:hidden; background:rgba(181,72,30,0.06);">
+          <div style="position:absolute; inset:0; background-image:repeating-linear-gradient(45deg,#B5481E 0,#B5481E .5px,transparent 0,transparent 50%),repeating-linear-gradient(-45deg,#B5481E 0,#B5481E .5px,transparent 0,transparent 50%); background-size:8px 8px; opacity:0.13;"></div>
+          <span style="position:absolute; top:8px; left:0; right:0; text-align:center; font-family:'DM Sans',sans-serif; font-size:6.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.22em; color:#B5481E; opacity:0.5;">Japan Collection</span>
+          <span style="position:absolute; bottom:8px; right:9px; font-family:'DM Mono',monospace; font-size:8px; color:#B5481E; opacity:0.4;">#002</span>
+        </div>
+        <div style="border-top:1px solid rgba(181,72,30,0.18); padding-top:7px; display:flex; flex-direction:column; gap:2px;">
+          <span style="font-family:'DM Sans',sans-serif; font-size:7.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.20em; color:#B5481E; opacity:0.60;">Archive Series 02</span>
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span style="font-family:'Novela Display',Georgia,serif; font-size:17px; color:#B5481E; line-height:1.1; letter-spacing:-0.01em;">Bamboo Grove</span>
+            <span style="font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; color:#B5481E;">35</span>
+          </div>
+          <span style="font-family:'DM Sans',sans-serif; font-size:7px; font-weight:500; text-transform:uppercase; letter-spacing:0.16em; color:#B5481E; opacity:0.50;">Stampt · XI·2025</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAMP 3 — Indigo -->
+    <div style="filter:drop-shadow(2px 3px 10px rgba(28,43,74,0.28)); cursor:pointer;">
+      <div style="background:#F0EAD6; padding:11px 11px 13px; display:flex; flex-direction:column; gap:8px; -webkit-mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat; mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat;">
+        <div style="width:100%; aspect-ratio:4/5; position:relative; overflow:hidden; background:rgba(28,43,74,0.06);">
+          <div style="position:absolute; inset:0; background-image:repeating-linear-gradient(45deg,#1C2B4A 0,#1C2B4A .5px,transparent 0,transparent 50%),repeating-linear-gradient(-45deg,#1C2B4A 0,#1C2B4A .5px,transparent 0,transparent 50%); background-size:8px 8px; opacity:0.13;"></div>
+          <span style="position:absolute; top:8px; left:0; right:0; text-align:center; font-family:'DM Sans',sans-serif; font-size:6.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.22em; color:#1C2B4A; opacity:0.5;">Japan Collection</span>
+          <span style="position:absolute; bottom:8px; right:9px; font-family:'DM Mono',monospace; font-size:8px; color:#1C2B4A; opacity:0.4;">#003</span>
+        </div>
+        <div style="border-top:1px solid rgba(28,43,74,0.18); padding-top:7px; display:flex; flex-direction:column; gap:2px;">
+          <span style="font-family:'DM Sans',sans-serif; font-size:7.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.20em; color:#1C2B4A; opacity:0.60;">Archive Series 03</span>
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span style="font-family:'Novela Display',Georgia,serif; font-size:17px; color:#1C2B4A; line-height:1.1; letter-spacing:-0.01em;">Fushimi Inari</span>
+            <span style="font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; color:#1C2B4A;">28</span>
+          </div>
+          <span style="font-family:'DM Sans',sans-serif; font-size:7px; font-weight:500; text-transform:uppercase; letter-spacing:0.16em; color:#1C2B4A; opacity:0.50;">Stampt · XI·2025</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAMP 4 — Sepia -->
+    <div style="filter:drop-shadow(2px 3px 10px rgba(92,69,48,0.28)); cursor:pointer; margin-top:20px;">
+      <div style="background:#F0EAD6; padding:11px 11px 13px; display:flex; flex-direction:column; gap:8px; -webkit-mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat; mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat;">
+        <div style="width:100%; aspect-ratio:4/5; position:relative; overflow:hidden; background:rgba(92,69,48,0.06);">
+          <div style="position:absolute; inset:0; background-image:repeating-linear-gradient(45deg,#5C4530 0,#5C4530 .5px,transparent 0,transparent 50%),repeating-linear-gradient(-45deg,#5C4530 0,#5C4530 .5px,transparent 0,transparent 50%); background-size:8px 8px; opacity:0.13;"></div>
+          <span style="position:absolute; top:8px; left:0; right:0; text-align:center; font-family:'DM Sans',sans-serif; font-size:6.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.22em; color:#5C4530; opacity:0.5;">Japan Collection</span>
+          <span style="position:absolute; bottom:8px; right:9px; font-family:'DM Mono',monospace; font-size:8px; color:#5C4530; opacity:0.4;">#004</span>
+        </div>
+        <div style="border-top:1px solid rgba(92,69,48,0.18); padding-top:7px; display:flex; flex-direction:column; gap:2px;">
+          <span style="font-family:'DM Sans',sans-serif; font-size:7.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.20em; color:#5C4530; opacity:0.60;">Archive Series 04</span>
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span style="font-family:'Novela Display',Georgia,serif; font-size:17px; color:#5C4530; line-height:1.1; letter-spacing:-0.01em;">Arashiyama</span>
+            <span style="font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; color:#5C4530;">22</span>
+          </div>
+          <span style="font-family:'DM Sans',sans-serif; font-size:7px; font-weight:500; text-transform:uppercase; letter-spacing:0.16em; color:#5C4530; opacity:0.50;">Stampt · XI·2025</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAMP 5 — Forest -->
+    <div style="filter:drop-shadow(2px 3px 10px rgba(27,67,50,0.28)); cursor:pointer;">
+      <div style="background:#F0EAD6; padding:11px 11px 13px; display:flex; flex-direction:column; gap:8px; -webkit-mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat; mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat;">
+        <div style="width:100%; aspect-ratio:4/5; position:relative; overflow:hidden; background:rgba(27,67,50,0.06);">
+          <div style="position:absolute; inset:0; background-image:repeating-linear-gradient(45deg,#1B4332 0,#1B4332 .5px,transparent 0,transparent 50%),repeating-linear-gradient(-45deg,#1B4332 0,#1B4332 .5px,transparent 0,transparent 50%); background-size:8px 8px; opacity:0.13;"></div>
+          <span style="position:absolute; top:8px; left:0; right:0; text-align:center; font-family:'DM Sans',sans-serif; font-size:6.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.22em; color:#1B4332; opacity:0.5;">Japan Collection</span>
+          <span style="position:absolute; bottom:8px; right:9px; font-family:'DM Mono',monospace; font-size:8px; color:#1B4332; opacity:0.4;">#005</span>
+        </div>
+        <div style="border-top:1px solid rgba(27,67,50,0.18); padding-top:7px; display:flex; flex-direction:column; gap:2px;">
+          <span style="font-family:'DM Sans',sans-serif; font-size:7.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.20em; color:#1B4332; opacity:0.60;">Archive Series 05</span>
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span style="font-family:'Novela Display',Georgia,serif; font-size:17px; color:#1B4332; line-height:1.1; letter-spacing:-0.01em;">Nishiki Market</span>
+            <span style="font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; color:#1B4332;">18</span>
+          </div>
+          <span style="font-family:'DM Sans',sans-serif; font-size:7px; font-weight:500; text-transform:uppercase; letter-spacing:0.16em; color:#1B4332; opacity:0.50;">Stampt · XI·2025</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAMP 6 — Terracotta -->
+    <div style="filter:drop-shadow(2px 3px 10px rgba(181,72,30,0.28)); cursor:pointer; margin-top:20px;">
+      <div style="background:#F0EAD6; padding:11px 11px 13px; display:flex; flex-direction:column; gap:8px; -webkit-mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat; mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat;">
+        <div style="width:100%; aspect-ratio:4/5; position:relative; overflow:hidden; background:rgba(181,72,30,0.06);">
+          <div style="position:absolute; inset:0; background-image:repeating-linear-gradient(45deg,#B5481E 0,#B5481E .5px,transparent 0,transparent 50%),repeating-linear-gradient(-45deg,#B5481E 0,#B5481E .5px,transparent 0,transparent 50%); background-size:8px 8px; opacity:0.13;"></div>
+          <span style="position:absolute; top:8px; left:0; right:0; text-align:center; font-family:'DM Sans',sans-serif; font-size:6.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.22em; color:#B5481E; opacity:0.5;">Japan Collection</span>
+          <span style="position:absolute; bottom:8px; right:9px; font-family:'DM Mono',monospace; font-size:8px; color:#B5481E; opacity:0.4;">#006</span>
+        </div>
+        <div style="border-top:1px solid rgba(181,72,30,0.18); padding-top:7px; display:flex; flex-direction:column; gap:2px;">
+          <span style="font-family:'DM Sans',sans-serif; font-size:7.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.20em; color:#B5481E; opacity:0.60;">Archive Series 06</span>
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span style="font-family:'Novela Display',Georgia,serif; font-size:17px; color:#B5481E; line-height:1.1; letter-spacing:-0.01em;">Philosopher's Path</span>
+            <span style="font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; color:#B5481E;">12</span>
+          </div>
+          <span style="font-family:'DM Sans',sans-serif; font-size:7px; font-weight:500; text-transform:uppercase; letter-spacing:0.16em; color:#B5481E; opacity:0.50;">Stampt · XI·2025</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAMP 7 — cover stamp (large, spans 2 cols) -->
+    <div style="filter:drop-shadow(2px 3px 14px rgba(27,67,50,0.32)); cursor:pointer; grid-column:3 / span 2;">
+      <div style="background:#F0EAD6; padding:12px 12px 14px; display:flex; flex-direction:column; gap:9px; -webkit-mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat; mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat;">
+        <div style="width:100%; aspect-ratio:16/9; position:relative; overflow:hidden; background:rgba(27,67,50,0.06);">
+          <div style="position:absolute; inset:0; background-image:repeating-linear-gradient(45deg,#1B4332 0,#1B4332 .5px,transparent 0,transparent 50%),repeating-linear-gradient(-45deg,#1B4332 0,#1B4332 .5px,transparent 0,transparent 50%); background-size:9px 9px; opacity:0.13;"></div>
+          <span style="position:absolute; top:10px; left:0; right:0; text-align:center; font-family:'DM Sans',sans-serif; font-size:7px; font-weight:500; text-transform:uppercase; letter-spacing:0.22em; color:#1B4332; opacity:0.5;">Japan Collection</span>
+          <div style="position:absolute; top:10px; right:10px; display:flex; align-items:center; gap:4px;">
+            <span style="font-family:'DM Sans',sans-serif; font-size:7px; font-weight:600; text-transform:uppercase; letter-spacing:0.16em; color:#1B4332; opacity:0.55; background:rgba(27,67,50,0.12); padding:2px 6px; border-radius:1px;">Cover</span>
+          </div>
+          <span style="position:absolute; bottom:10px; right:10px; font-family:'DM Mono',monospace; font-size:9px; color:#1B4332; opacity:0.4;">#007</span>
+        </div>
+        <div style="border-top:1px solid rgba(27,67,50,0.18); padding-top:8px; display:flex; flex-direction:column; gap:3px;">
+          <span style="font-family:'DM Sans',sans-serif; font-size:8px; font-weight:500; text-transform:uppercase; letter-spacing:0.20em; color:#1B4332; opacity:0.60;">Archive Series 07 · Cover Stamp</span>
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span style="font-family:'Novela Display',Georgia,serif; font-size:20px; color:#1B4332; line-height:1.1; letter-spacing:-0.01em;">Kyoto, November — Panorama</span>
+            <span style="font-family:'DM Sans',sans-serif; font-size:15px; font-weight:600; color:#1B4332;">50</span>
+          </div>
+          <span style="font-family:'DM Sans',sans-serif; font-size:7px; font-weight:500; text-transform:uppercase; letter-spacing:0.16em; color:#1B4332; opacity:0.50;">Stampt · XI·2025</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div style="margin-top:56px; padding-top:24px; border-top:1px solid #C8BEA8; display:flex; justify-content:space-between; align-items:center;">
+    <span style="font-family:'Novela Display',Georgia,serif; font-size:18px; color:rgba(28,24,16,0.28); letter-spacing:-0.01em;">Stampt</span>
+    <span style="font-family:'DM Mono',monospace; font-size:10px; color:#8C7E6E; letter-spacing:0.10em;">7 stamps · Japan Collection · XI·2025</span>
+  </div>
+
+</div>
+
+</x-dc>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!-- @dsCard group="Colors" viewport="700x160" name="Base Palette" subtitle="Off-white surfaces, ink, and border tones" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--color-base); font-family: var(--font-body, 'DM Sans', sans-serif); padding: 20px 24px; }
+    .row { display: flex; gap: 10px; align-items: flex-end; }
+    .swatch { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    .block { width: 80px; height: 56px; border-radius: 2px; }
+    .name  { font-size: 9px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; color: var(--color-ink-faint, #8C7E6E); }
+    .hex   { font-family: var(--font-mono, monospace); font-size: 8.5px; color: var(--color-ink-faint); }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <div class="swatch"><div class="block" style="background:#F7F2E9;border:1px solid #D8D0BC;"></div><span class="name">Page</span><span class="hex">#F7F2E9</span></div>
+    <div class="swatch"><div class="block" style="background:#EDE5D0;border:1px solid #C8BEA8;"></div><span class="name">Card</span><span class="hex">#EDE5D0</span></div>
+    <div class="swatch"><div class="block" style="background:#F0EAD6;border:1px solid #C8BEA8;"></div><span class="name">Stamp</span><span class="hex">#F0EAD6</span></div>
+    <div class="swatch"><div class="block" style="background:#E0D8C8;border:1px solid #C8BEA8;"></div><span class="name">Border·faint</span><span class="hex">#E0D8C8</span></div>
+    <div class="swatch"><div class="block" style="background:#C8BEA8;"></div><span class="name">Border</span><span class="hex">#C8BEA8</span></div>
+    <div class="swatch"><div class="block" style="background:#8C7E6E;"></div><span class="name">Ink·faint</span><span class="hex">#8C7E6E</span></div>
+    <div class="swatch"><div class="block" style="background:#4A4236;"></div><span class="name">Ink·muted</span><span class="hex">#4A4236</span></div>
+    <div class="swatch"><div class="block" style="background:#1C1810;"></div><span class="name">Ink</span><span class="hex">#1C1810</span></div>
+  </div>
+</body>
+</html>

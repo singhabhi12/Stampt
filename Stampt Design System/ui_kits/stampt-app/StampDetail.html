@@ -1,0 +1,745 @@
+<!-- @dsCard group="Stampt App" viewport="960x940" name="Stamp Detail" subtitle="Single stamp hero · Location, date, theme pack · Export & share" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Stampt — Stamp Detail</title>
+  <link rel="stylesheet" href="../../styles.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #DDD6CC;
+      width: max-content; min-width: 100%; min-height: 100vh;
+      display: flex; align-items: flex-start;
+      gap: 56px; padding: 52px 56px; box-sizing: border-box;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+    .frame-col { display: flex; flex-direction: column; align-items: center; gap: 14px; flex: none; }
+    .frame-label { font-family: 'DM Sans', system-ui, sans-serif; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.20em; color: rgba(28,24,16,0.40); }
+    .phone-outer { width: 393px; background: #18150F; border-radius: 54px; padding: 14px; box-shadow: 0 0 0 1px rgba(255,255,255,0.07), inset 0 0 0 1px rgba(255,255,255,0.04), 0 48px 80px rgba(0,0,0,0.38), 0 20px 36px rgba(0,0,0,0.22); }
+    .phone-screen { width: 100%; height: 780px; border-radius: 42px; overflow: hidden; background: #F7F2E9; position: relative; display: flex; flex-direction: column; }
+    .dynamic-island { position: absolute; top: 13px; left: 50%; transform: translateX(-50%); width: 120px; height: 34px; background: #18150F; border-radius: 20px; z-index: 30; pointer-events: none; }
+    .home-bar { position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: rgba(28,24,16,0.18); border-radius: 3px; z-index: 30; pointer-events: none; }
+    .scroller { scrollbar-width: none; }
+    .scroller::-webkit-scrollbar { display: none; }
+    button:focus { outline: none; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+/* ─── Tokens ──────────────────────────────────────────────────────── */
+const T = {
+  base:        '#F7F2E9',
+  baseDeep:    '#EDE5D0',
+  baseStamp:   '#F0EAD6',
+  ink:         '#1C1810',
+  inkMuted:    '#4A4236',
+  inkFaint:    '#8C7E6E',
+  border:      '#C8BEA8',
+  borderFaint: '#E0D8C8',
+};
+
+const INK_FAMILIES = [
+  { id: 'terra',  label: 'Terracotta', color: '#B5481E', shadow: 'rgba(181,72,30,0.52)',  filter: 'grayscale(1) sepia(1) contrast(1.25) hue-rotate(341deg) saturate(3.0) brightness(0.86)' },
+  { id: 'forest', label: 'Forest',     color: '#1B4332', shadow: 'rgba(27,67,50,0.52)',   filter: 'grayscale(1) sepia(1) contrast(1.25) hue-rotate(115deg) saturate(2.6) brightness(0.60)' },
+  { id: 'indigo', label: 'Indigo',     color: '#1C2B4A', shadow: 'rgba(28,43,74,0.52)',   filter: 'grayscale(1) sepia(1) contrast(1.25) hue-rotate(184deg) saturate(3.8) brightness(0.50)' },
+  { id: 'sepia',  label: 'Sepia',      color: '#5C4530', shadow: 'rgba(92,69,48,0.52)',   filter: 'grayscale(1) sepia(1) contrast(1.20) hue-rotate(353deg) saturate(0.85) brightness(0.70)' },
+];
+
+/* ─── Stamp geometry (mirrors FinalStampResult exactly) ──────────── */
+function makeStampMask(r, gap) {
+  return [
+    `radial-gradient(circle at 50% 0,   transparent calc(${r}px - 0.5px), #000 ${r}px) calc(${gap}px / 2) 0    / ${gap}px ${r*2}px repeat-x`,
+    `radial-gradient(circle at 50% 100%,transparent calc(${r}px - 0.5px), #000 ${r}px) calc(${gap}px / 2) 100% / ${gap}px ${r*2}px repeat-x`,
+    `radial-gradient(circle at 0   50%, transparent calc(${r}px - 0.5px), #000 ${r}px) 0    calc(${gap}px / 2) / ${r*2}px ${gap}px repeat-y`,
+    `radial-gradient(circle at 100% 50%,transparent calc(${r}px - 0.5px), #000 ${r}px) 100% calc(${gap}px / 2) / ${r*2}px ${gap}px repeat-y`,
+    `linear-gradient(#000,#000) ${r}px ${r}px / calc(100% - ${r*2}px) calc(100% - ${r*2}px) no-repeat`,
+  ].join(', ');
+}
+
+const S_W   = 208;
+const S_PR  = 6;
+const S_PG  = 16;
+const S_IP  = 11;
+const S_CW  = S_W - S_PR * 2 - S_IP * 2;        /* 174 */
+const S_PH  = Math.round(S_CW * 1.20);            /* 209 */
+const S_HH  = 20;
+const S_HG  = 5;
+const S_FG  = 7;
+const S_FH  = 52;
+const S_H   = S_PR*2 + S_IP*2 + S_HH + S_HG + S_PH + S_FG + S_FH;
+const S_PHY = S_PR + S_IP + S_HH + S_HG;
+
+/* mount frame margin around stamp */
+const FM = 18;
+const FRAME_W = S_W + FM * 2;
+const FRAME_H = S_H + FM * 2;
+
+/* ─── Status bar ──────────────────────────────────────────────────── */
+function StatusBar() {
+  return (
+    <div style={{ height: 50, flexShrink: 0, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', padding: '0 28px 8px' }}>
+      <span style={{ fontFamily: 'DM Sans,sans-serif', fontSize: 14, fontWeight: 600, color: T.ink, letterSpacing: '-0.01em' }}>9:41</span>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="none">
+          <rect x="0"    y="6"   width="3" height="6"    rx=".8" fill={T.ink} opacity=".30"/>
+          <rect x="4.5"  y="4"   width="3" height="8"    rx=".8" fill={T.ink} opacity=".30"/>
+          <rect x="9"    y="1.5" width="3" height="10.5" rx=".8" fill={T.ink} opacity=".55"/>
+          <rect x="13.5" y="0"   width="3" height="12"   rx=".8" fill={T.ink}/>
+        </svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
+          <path d="M8 9.5a1 1 0 110 2 1 1 0 010-2z" fill={T.ink}/>
+          <path d="M5.1 7A4.1 4.1 0 0110.9 7" stroke={T.ink} strokeWidth="1.3" strokeLinecap="round"/>
+          <path d="M2.3 4.2A8.2 8.2 0 0113.7 4.2" stroke={T.ink} strokeWidth="1.3" strokeLinecap="round" opacity=".38"/>
+        </svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+          <rect x=".6" y=".6" width="20.8" height="10.8" rx="2.4" stroke={T.ink} strokeOpacity=".35" strokeWidth="1.2"/>
+          <rect x="22" y="4"  width="2.5"  height="4"    rx="1.2" fill={T.ink} opacity=".28"/>
+          <rect x="2"  y="2"  width="14"   height="8"    rx="1.5" fill={T.ink}/>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Perf divider strip ──────────────────────────────────────────── */
+function PerfDivider() {
+  const edge = pos => ({
+    position: 'absolute', [pos]: -5, left: 0, right: 0, height: 10,
+    backgroundImage: `radial-gradient(circle at 50% 50%, ${T.base} 4px, transparent 4.5px)`,
+    backgroundSize: '16px 10px', backgroundPosition: '8px 50%', backgroundRepeat: 'repeat-x',
+  });
+  return (
+    <div style={{ position: 'relative', height: 14, background: T.baseDeep, flexShrink: 0 }}>
+      <div style={edge('top')}/><div style={edge('bottom')}/>
+    </div>
+  );
+}
+
+/* ─── Mount corners (L-brackets) ─────────────────────────────────── */
+function MountCorners({ size = 14, color = T.border, thick = 1.8 }) {
+  const b = `${thick}px solid ${color}`;
+  return (
+    <>
+      <div style={{ position: 'absolute', top: 0, left: 0,   width: size, height: size, borderTop: b, borderLeft: b,  pointerEvents: 'none' }}/>
+      <div style={{ position: 'absolute', top: 0, right: 0,  width: size, height: size, borderTop: b, borderRight: b, pointerEvents: 'none' }}/>
+      <div style={{ position: 'absolute', bottom: 0, left: 0,  width: size, height: size, borderBottom: b, borderLeft: b,  pointerEvents: 'none' }}/>
+      <div style={{ position: 'absolute', bottom: 0, right: 0, width: size, height: size, borderBottom: b, borderRight: b, pointerEvents: 'none' }}/>
+    </>
+  );
+}
+
+/* ─── UI icons ────────────────────────────────────────────────────── */
+function IconBack() {
+  return <svg width="10" height="17" viewBox="0 0 10 17" fill="none"><path d="M8.5 1.5L2 8.5l6.5 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+}
+
+function IconShareNav() {
+  return (
+    <svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 12V2M4.5 5.5L8 2l3.5 3.5"/>
+      <path d="M2 10.5V15a1 1 0 001 1h10a1 1 0 001-1v-4.5"/>
+    </svg>
+  );
+}
+
+function IconDownload({ color = 'currentColor' }) {
+  return (
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7.5 1.5v9M4 8L7.5 11.5 11 8"/>
+      <path d="M1.5 13h12"/>
+    </svg>
+  );
+}
+
+/* ─── Metadata row icons ──────────────────────────────────────────── */
+function IconMapPin() {
+  return (
+    <svg width="13" height="16" viewBox="0 0 13 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6.5 15S1 9.4 1 5.7a5.5 5.5 0 0111 0C12 9.4 6.5 15 6.5 15z"/>
+      <circle cx="6.5" cy="5.7" r="1.8" fill="currentColor" stroke="none" opacity="0.65"/>
+    </svg>
+  );
+}
+
+function IconCalendar() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="1" y="2.5" width="12" height="10.5" rx="1.5"/>
+      <line x1="1" y1="6" x2="13" y2="6"/>
+      <line x1="4.5" y1="0.5" x2="4.5" y2="4"/>
+      <line x1="9.5" y1="0.5" x2="9.5" y2="4"/>
+    </svg>
+  );
+}
+
+function IconThemePack() {
+  return (
+    <svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="1.5" y="1.5" width="11" height="13" rx="1"/>
+      <rect x="3.5" y="4.5" width="7" height="5.5" rx="0.5"/>
+      <line x1="3.5" y1="12" x2="10.5" y2="12"/>
+    </svg>
+  );
+}
+
+function IconCollection() {
+  return (
+    <svg width="16" height="13" viewBox="0 0 16 13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M1 3.5h5L7.5 1H15"/>
+      <rect x="1" y="3.5" width="14" height="9" rx="1.5"/>
+    </svg>
+  );
+}
+
+function IconHash() {
+  return (
+    <svg width="12" height="13" viewBox="0 0 12 13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+      <line x1="1.5" y1="4.5" x2="10.5" y2="4.5"/>
+      <line x1="1.5" y1="8.5" x2="10.5" y2="8.5"/>
+      <line x1="4"   y1="1.5" x2="3"    y2="11.5"/>
+      <line x1="9"   y1="1.5" x2="8"    y2="11.5"/>
+    </svg>
+  );
+}
+
+/* ─── Sheet row icons ─────────────────────────────────────────────── */
+function IconSavePhotos() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="1" y="1" width="14" height="11" rx="1.5"/>
+      <circle cx="5.2" cy="5" r="1.4" fill="currentColor" stroke="none" opacity="0.5"/>
+      <path d="M1 9.5l3.5-3.5 2.8 2.8 2.2-2 4.5 4"/>
+      <line x1="5.5" y1="13.5" x2="10.5" y2="13.5"/>
+      <line x1="8"   y1="12"   x2="8"    y2="15"/>
+    </svg>
+  );
+}
+
+function IconShareSheet() {
+  return (
+    <svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 11V2M3.5 5L7 2l3.5 3"/>
+      <path d="M1.5 9.5V13a1 1 0 001 1h9a1 1 0 001-1V9.5"/>
+    </svg>
+  );
+}
+
+function IconCopySheet() {
+  return (
+    <svg width="15" height="16" viewBox="0 0 15 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="5" y="1" width="10" height="12" rx="1.5"/>
+      <path d="M3 4.5H2A1.5 1.5 0 00.5 6v8A1.5 1.5 0 002 15.5h8a1.5 1.5 0 001.5-1.5V13"/>
+    </svg>
+  );
+}
+
+function IconExportHD() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 2v9M4.5 8L8 11.5l3.5-3.5"/>
+      <path d="M1.5 13.5h13"/>
+      <line x1="1.5" y1="11" x2="1.5" y2="13.5"/>
+      <line x1="14.5" y1="11" x2="14.5" y2="13.5"/>
+    </svg>
+  );
+}
+
+/* ─── Japanese Imperial frame overlay ────────────────────────────── */
+function JapaneseFrameSVG({ ink }) {
+  const w = S_W, h = S_H;
+  const m1 = 7, m2 = 11;
+  const monOuter = 8.5, monInner = 3.8;
+  const corners = [[m1, m1], [w-m1, m1], [m1, h-m1], [w-m1, h-m1]];
+  const hPts = [0.25, 0.5, 0.75];
+  const vPts = [0.33, 0.5, 0.67];
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: 'absolute', inset: 0, display: 'block', pointerEvents: 'none' }}>
+      <rect x={m1} y={m1} width={w-m1*2} height={h-m1*2} fill="none" stroke={ink} strokeWidth="1" opacity="0.46"/>
+      <rect x={m2} y={m2} width={w-m2*2} height={h-m2*2} fill="none" stroke={ink} strokeWidth="0.5" opacity="0.22"/>
+      {corners.map(([cx, cy], i) => (
+        <g key={i}>
+          <circle cx={cx} cy={cy} r={monOuter} fill={ink} opacity="0.78"/>
+          <circle cx={cx} cy={cy} r={monInner} fill="#F0EAD6"/>
+        </g>
+      ))}
+      {hPts.map((t, i) => {
+        const x = m1 + (w-m1*2)*t, isC = t === 0.5;
+        return (
+          <React.Fragment key={i}>
+            <circle cx={x} cy={m1}   r={isC ? 3.2 : 2.1} fill={ink} opacity={isC ? 0.62 : 0.36}/>
+            <circle cx={x} cy={h-m1} r={isC ? 3.2 : 2.1} fill={ink} opacity={isC ? 0.62 : 0.36}/>
+          </React.Fragment>
+        );
+      })}
+      {vPts.map((t, i) => {
+        const y = m1 + (h-m1*2)*t, isC = t === 0.5;
+        return (
+          <React.Fragment key={i}>
+            <circle cx={m1}   cy={y} r={isC ? 3.2 : 2.1} fill={ink} opacity={isC ? 0.62 : 0.36}/>
+            <circle cx={w-m1} cy={y} r={isC ? 3.2 : 2.1} fill={ink} opacity={isC ? 0.62 : 0.36}/>
+          </React.Fragment>
+        );
+      })}
+    </svg>
+  );
+}
+
+/* ─── Explorer's Passport frame overlay ──────────────────────────── */
+function PassportFrameSVG({ ink }) {
+  const w = S_W, h = S_H, m = 8, tk = 14;
+  const halfW = w / 2, photoMidY = S_PHY + S_PH / 2;
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: 'absolute', inset: 0, display: 'block', pointerEvents: 'none' }}>
+      <rect x={m} y={m} width={w-m*2} height={h-m*2} fill="none" stroke={ink} strokeWidth="0.8" opacity="0.38"/>
+      <line x1={m}   y1={m}   x2={m+tk} y2={m}   stroke={ink} strokeWidth="2.8" strokeLinecap="round" opacity="0.80"/>
+      <line x1={m}   y1={m}   x2={m}   y2={m+tk}  stroke={ink} strokeWidth="2.8" strokeLinecap="round" opacity="0.80"/>
+      <line x1={w-m} y1={m}   x2={w-m-tk} y2={m}  stroke={ink} strokeWidth="2.8" strokeLinecap="round" opacity="0.80"/>
+      <line x1={w-m} y1={m}   x2={w-m} y2={m+tk}  stroke={ink} strokeWidth="2.8" strokeLinecap="round" opacity="0.80"/>
+      <line x1={m}   y1={h-m} x2={m+tk} y2={h-m}  stroke={ink} strokeWidth="2.8" strokeLinecap="round" opacity="0.80"/>
+      <line x1={m}   y1={h-m} x2={m}   y2={h-m-tk} stroke={ink} strokeWidth="2.8" strokeLinecap="round" opacity="0.80"/>
+      <line x1={w-m} y1={h-m} x2={w-m-tk} y2={h-m} stroke={ink} strokeWidth="2.8" strokeLinecap="round" opacity="0.80"/>
+      <line x1={w-m} y1={h-m} x2={w-m} y2={h-m-tk} stroke={ink} strokeWidth="2.8" strokeLinecap="round" opacity="0.80"/>
+      <g opacity="0.13">
+        <line x1={m} y1={S_PHY + S_PH*0.33} x2={w-m} y2={S_PHY + S_PH*0.33} stroke={ink} strokeWidth="0.5" strokeDasharray="3.5 4"/>
+        <line x1={m} y1={S_PHY + S_PH*0.67} x2={w-m} y2={S_PHY + S_PH*0.67} stroke={ink} strokeWidth="0.5" strokeDasharray="3.5 4"/>
+        <line x1={halfW} y1={S_PHY} x2={halfW} y2={S_PHY+S_PH} stroke={ink} strokeWidth="0.5"/>
+      </g>
+      <g transform={`translate(${halfW} ${photoMidY})`} opacity="0.24">
+        <circle r="10" fill="none" stroke={ink} strokeWidth="0.8"/>
+        <circle r="3.5" fill="none" stroke={ink} strokeWidth="0.5"/>
+        <line x1="0" y1="-15" x2="0" y2="15" stroke={ink} strokeWidth="0.7"/>
+        <line x1="-15" y1="0" x2="15" y2="0" stroke={ink} strokeWidth="0.7"/>
+        <polygon points="0,-15 -3.8,-7.5 3.8,-7.5" fill={ink}/>
+      </g>
+    </svg>
+  );
+}
+
+/* ─── Postmark ────────────────────────────────────────────────────── */
+function PostmarkSVG({ ink, isJapanese }) {
+  const r = 26, cx = 30, cy = 31, kl = 52;
+  const W = cx + r + 3 + kl, H = cy + r + 4;
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ display: 'block', overflow: 'visible' }}>
+      {[-10, 0, 10].map((dy, i) => (
+        <line key={i} x1={cx+r+2} y1={cy+dy} x2={cx+r+kl} y2={cy+dy} stroke={ink} strokeWidth="1.9" strokeLinecap="round"/>
+      ))}
+      <circle cx={cx} cy={cy} r={r}     fill="none" stroke={ink} strokeWidth="1.9"/>
+      <circle cx={cx} cy={cy} r={r-6.5} fill="none" stroke={ink} strokeWidth="0.65" opacity="0.48"/>
+      <line x1={cx-14} y1={cy} x2={cx+14} y2={cy} stroke={ink} strokeWidth="0.65" opacity="0.55"/>
+      <text x={cx} y={cy-7} textAnchor="middle"
+        style={{ fontFamily: 'DM Sans,sans-serif', fontSize: '8.5px', fontWeight: 500, letterSpacing: '0.16em', fill: ink }}>
+        {isJapanese ? 'NIPPON' : 'TERRAE'}
+      </text>
+      <text x={cx} y={cy+13} textAnchor="middle"
+        style={{ fontFamily: 'DM Mono,monospace', fontSize: '7.5px', fill: ink, opacity: 0.78 }}>
+        XI · 2025
+      </text>
+    </svg>
+  );
+}
+
+/* ─── Full stamp (detail hero) ────────────────────────────────────── */
+function StampHero({ family, themeId, label, hatch }) {
+  const mask = makeStampMask(S_PR, S_PG);
+  const ink  = family.color;
+  const isJapanese = themeId === 'japanese';
+
+  return (
+    <div style={{ position: 'relative', display: 'inline-block' }}>
+      <div style={{ filter: `drop-shadow(3px 12px 36px ${family.shadow}) drop-shadow(0 2px 8px rgba(28,24,16,0.10))` }}>
+        <div style={{ width: S_W, height: S_H, background: T.baseStamp, WebkitMask: mask, mask, position: 'relative', display: 'flex', flexDirection: 'column' }}>
+
+          {/* Frame overlay — clipped by perf mask */}
+          <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 5 }}>
+            {isJapanese ? <JapaneseFrameSVG ink={ink}/> : <PassportFrameSVG ink={ink}/>}
+          </div>
+
+          {/* Inner content */}
+          <div style={{ flex: 1, margin: S_PR, padding: S_IP, position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column' }}>
+
+            {/* Header band */}
+            <div style={{ flexShrink: 0, height: S_HH, display: 'flex', alignItems: 'center', justifyContent: isJapanese ? 'center' : 'space-between', borderBottom: `0.75px solid ${ink}20`, marginBottom: S_HG }}>
+              <span style={{ fontFamily: 'DM Mono,monospace', fontSize: 6.5, letterSpacing: '0.32em', textTransform: 'uppercase', color: ink, opacity: 0.52 }}>{label.series}</span>
+              {!isJapanese && <span style={{ fontFamily: 'DM Mono,monospace', fontSize: 5.5, letterSpacing: '0.14em', color: ink, opacity: 0.30 }}>ISSUED</span>}
+            </div>
+
+            {/* Illustration — engraved hatching */}
+            <div style={{ flexShrink: 0, width: S_CW, height: S_PH, overflow: 'hidden', background: T.baseStamp, marginBottom: S_FG, position: 'relative' }}>
+              <div style={{ position: 'absolute', inset: 0, backgroundImage: `repeating-linear-gradient(${hatch.a1}deg, ${ink} 0, ${ink} 0.5px, transparent 0, transparent ${hatch.d}px)`, opacity: 0.20 }}/>
+              {hatch.a2 !== null && (
+                <div style={{ position: 'absolute', inset: 0, backgroundImage: `repeating-linear-gradient(${hatch.a2}deg, ${ink} 0, ${ink} 0.5px, transparent 0, transparent ${hatch.d * 1.5}px)`, opacity: 0.10 }}/>
+              )}
+              {/* Vignette overlay to suggest depth */}
+              <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(ellipse at 50% 42%, transparent 28%, ${ink}18 100%)` }}/>
+            </div>
+
+            {/* Footer typography */}
+            <div style={{ flex: 1, borderTop: `0.75px solid ${ink}20`, paddingTop: 8, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+              {isJapanese ? (
+                <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+                  <span style={{ fontFamily: `'Novela Display',Georgia,serif`, fontSize: 17, fontStyle: 'italic', lineHeight: 1.15, color: ink, letterSpacing: '-0.01em' }}>{label.subject}</span>
+                  <span style={{ fontFamily: 'DM Mono,monospace', fontSize: 6.5, letterSpacing: '0.22em', textTransform: 'uppercase', color: ink, opacity: 0.45, whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: '100%' }}>{label.location} · {label.year}</span>
+                  <span style={{ fontFamily: 'DM Mono,monospace', fontSize: 14, fontWeight: 600, color: ink, opacity: 0.56, letterSpacing: '-0.01em', marginTop: 4 }}>¥1</span>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                    <span style={{ fontFamily: `'Novela Display',Georgia,serif`, fontSize: 16, fontStyle: 'italic', lineHeight: 1.15, color: ink }}>{label.subject}</span>
+                    <span style={{ fontFamily: 'DM Mono,monospace', fontSize: 6.5, letterSpacing: '0.18em', textTransform: 'uppercase', color: ink, opacity: 0.44 }}>{label.location}</span>
+                  </div>
+                  <span style={{ fontFamily: 'DM Mono,monospace', fontSize: 22, fontWeight: 600, color: ink, opacity: 0.55 }}>1</span>
+                </div>
+              )}
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      {/* Postmark — outside mask, overlaps corner */}
+      <div style={{ position: 'absolute', top: '44%', right: -28, transform: 'translateY(-50%) rotate(-13deg)', opacity: 0.50, pointerEvents: 'none', zIndex: 10 }}>
+        <PostmarkSVG ink={ink} isJapanese={isJapanese}/>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Metadata row ────────────────────────────────────────────────── */
+function MetaRow({ icon, label, value, valueStyle = {}, actionLabel, onAction }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 13, padding: '10px 0', borderBottom: `1px solid ${T.borderFaint}` }}>
+      <div style={{ width: 32, height: 32, borderRadius: 2, background: T.baseDeep, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: T.inkFaint }}>
+        {icon}
+      </div>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+        <span style={{ fontFamily: 'DM Sans,sans-serif', fontSize: 8.5, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.22em', color: T.inkFaint, opacity: 0.75 }}>{label}</span>
+        <span style={{ fontFamily: `'Novela Display',Georgia,serif`, fontSize: 15, fontStyle: 'italic', lineHeight: 1.2, color: T.ink, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', ...valueStyle }}>{value}</span>
+      </div>
+      {actionLabel && (
+        <button onClick={onAction} style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'DM Sans,sans-serif', fontSize: 11, color: T.inkFaint, opacity: 0.55, flexShrink: 0, padding: '4px 0', letterSpacing: '0.02em' }}>
+          {actionLabel}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ─── Export / share sheet ────────────────────────────────────────── */
+function ExportSheet({ family, label, onClose }) {
+  const ink = family.color;
+  const [saved, setSaved]       = React.useState(false);
+  const [pressed, setPressed]   = React.useState(null);
+
+  function handleSave() {
+    setSaved(true);
+    setTimeout(() => { setSaved(false); onClose(); }, 2200);
+  }
+
+  const Row = ({ id, icon, rowLabel, sublabel, onTap }) => {
+    const isP = pressed === id;
+    return (
+      <button
+        onPointerDown={() => setPressed(id)}
+        onPointerUp={() => { setPressed(null); onTap?.(); }}
+        onPointerLeave={() => setPressed(null)}
+        style={{ width: '100%', padding: '11px 20px', background: isP ? T.baseDeep : 'transparent', border: 'none', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 14, transition: 'background 80ms' }}
+      >
+        <div style={{ width: 36, height: 36, borderRadius: 2, background: T.baseDeep, border: `1px solid ${T.borderFaint}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: T.inkMuted }}>
+          {icon}
+        </div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontFamily: 'DM Sans,sans-serif', fontSize: 14, color: T.ink, lineHeight: 1.3 }}>{rowLabel}</div>
+          {sublabel && (
+            <div style={{ fontFamily: 'DM Mono,monospace', fontSize: 8, letterSpacing: '0.10em', color: T.inkFaint, opacity: 0.60, marginTop: 3 }}>{sublabel}</div>
+          )}
+        </div>
+      </button>
+    );
+  };
+
+  return (
+    <div style={{ position: 'absolute', inset: 0, zIndex: 50, background: 'rgba(28,24,16,0.38)', display: 'flex', alignItems: 'flex-end' }} onClick={onClose}>
+      <div style={{ width: '100%', background: T.base, borderRadius: '16px 16px 0 0', overflow: 'hidden' }} onClick={e => e.stopPropagation()}>
+
+        {/* Drag handle */}
+        <div style={{ display: 'flex', justifyContent: 'center', padding: '10px 0 5px' }}>
+          <div style={{ width: 40, height: 4, borderRadius: 2, background: T.border }}/>
+        </div>
+
+        {/* Sheet header */}
+        <div style={{ padding: '5px 20px 14px', borderBottom: `1px solid ${T.borderFaint}` }}>
+          <div style={{ fontFamily: `'Novela Display',Georgia,serif`, fontSize: 17, fontStyle: 'italic', color: T.ink }}>{label.subject}</div>
+          <div style={{ fontFamily: 'DM Mono,monospace', fontSize: 8, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.inkFaint, marginTop: 3 }}>
+            {family.label} · {label.series} · {label.serial}
+          </div>
+        </div>
+
+        {/* Actions */}
+        {saved ? (
+          <div style={{ padding: '20px', display: 'flex', alignItems: 'center', gap: 13 }}>
+            <div style={{ width: 36, height: 36, borderRadius: 2, background: `${ink}14`, border: `1px solid ${ink}30`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="18" height="13" viewBox="0 0 18 13" fill="none">
+                <polyline points="1.5,6.5 6.5,11.5 16.5,1.5" stroke={ink} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+            <span style={{ fontFamily: 'DM Sans,sans-serif', fontSize: 14, color: ink }}>Saved to Camera Roll</span>
+          </div>
+        ) : (
+          <>
+            <Row id="photos" icon={<IconSavePhotos/>} rowLabel="Save to Camera Roll" onTap={handleSave}/>
+            <Row id="share"  icon={<IconShareSheet/>}  rowLabel="Share Image…"/>
+            <Row id="copy"   icon={<IconCopySheet/>}   rowLabel="Copy Image"/>
+
+            <div style={{ height: 1, background: T.borderFaint, margin: '3px 20px' }}/>
+
+            <Row
+              id="export"
+              icon={<IconExportHD/>}
+              rowLabel="Export Full Resolution"
+              sublabel="2048 × 3277 · PNG · ~4.2 MB"
+              onTap={handleSave}
+            />
+          </>
+        )}
+
+        {/* Cancel */}
+        <div style={{ padding: '8px 20px 36px' }}>
+          <button onClick={onClose} style={{ width: '100%', padding: '13px', background: 'rgba(28,24,16,0.05)', border: 'none', borderRadius: 2, cursor: 'pointer', fontFamily: 'DM Sans,sans-serif', fontSize: 14, color: T.inkMuted }}>
+            Cancel
+          </button>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+/* ─── Stamp Detail Screen ─────────────────────────────────────────── */
+function StampDetailScreen({ inkId, themeId, label, hatch, initSheetOpen = false }) {
+  const [sheetOpen, setSheetOpen]   = React.useState(initSheetOpen);
+  const [expPressed, setExpPressed] = React.useState(false);
+
+  const family = INK_FAMILIES.find(f => f.id === inkId);
+  const ink    = family.color;
+  const isJapanese = themeId === 'japanese';
+  const themeName  = isJapanese ? 'Japanese Imperial Archive' : "Explorer's Passport";
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: T.base, position: 'relative' }}>
+      <StatusBar/>
+
+      {/* Nav bar */}
+      <div style={{ height: 44, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: `1px solid ${T.borderFaint}` }}>
+        <button style={{ width: 36, height: 36, border: 'none', borderRadius: '50%', background: 'rgba(28,24,16,0.06)', color: T.inkMuted, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <IconBack/>
+        </button>
+        <div style={{ textAlign: 'center', flex: 1, padding: '0 12px' }}>
+          <div style={{ fontFamily: `'Novela Display',Georgia,serif`, fontSize: 17, fontStyle: 'italic', color: T.ink, letterSpacing: '-0.02em', lineHeight: 1 }}>{label.subject}</div>
+          <div style={{ fontFamily: 'DM Mono,monospace', fontSize: 7.5, letterSpacing: '0.18em', textTransform: 'uppercase', color: T.inkFaint, marginTop: 3, opacity: 0.72 }}>{label.serial}</div>
+        </div>
+        <button onClick={() => setSheetOpen(true)} style={{ width: 36, height: 36, border: 'none', borderRadius: '50%', background: 'rgba(28,24,16,0.06)', color: T.inkMuted, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <IconShareNav/>
+        </button>
+      </div>
+
+      <PerfDivider/>
+
+      {/* Scrollable body */}
+      <div className="scroller" style={{ flex: 1, overflowY: 'auto' }}>
+
+        {/* ── Stamp hero zone ── */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '26px 24px 22px' }}>
+
+          {/* Mount frame with L-bracket corners */}
+          <div style={{ position: 'relative', width: FRAME_W, height: FRAME_H }}>
+            <MountCorners size={14} color={`${ink}50`} thick={1.6}/>
+            <div style={{ position: 'absolute', left: '50%', top: FM, transform: 'translateX(-50%)' }}>
+              <StampHero family={family} themeId={themeId} label={label} hatch={hatch}/>
+            </div>
+          </div>
+
+          {/* Ink · theme indicator */}
+          <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: 9, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <div style={{ width: 7, height: 7, borderRadius: '50%', background: ink, flexShrink: 0 }}/>
+            <span style={{ fontFamily: 'DM Sans,sans-serif', fontSize: 10, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.18em', color: ink }}>{family.label}</span>
+            <div style={{ width: 1, height: 11, background: T.border, opacity: 0.55 }}/>
+            <span style={{ fontFamily: 'DM Sans,sans-serif', fontSize: 10, letterSpacing: '0.02em', color: T.inkFaint }}>{themeName}</span>
+          </div>
+        </div>
+
+        <PerfDivider/>
+
+        {/* ── Metadata section ── */}
+        <div style={{ padding: '15px 20px 10px' }}>
+          <span style={{ fontFamily: 'DM Sans,sans-serif', fontSize: 9, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.26em', color: T.inkFaint, opacity: 0.70 }}>Details</span>
+          <div style={{ marginTop: 6 }}>
+            <MetaRow
+              icon={<IconMapPin/>}
+              label="Location"
+              value={label.location}
+            />
+            <MetaRow
+              icon={<IconCalendar/>}
+              label="Date"
+              value={label.date}
+            />
+            <MetaRow
+              icon={<IconThemePack/>}
+              label="Theme Pack"
+              value={themeName}
+            />
+            <MetaRow
+              icon={<IconCollection/>}
+              label="Collection"
+              value={label.collection}
+              actionLabel="View →"
+              onAction={() => {}}
+            />
+            <MetaRow
+              icon={<IconHash/>}
+              label="Serial"
+              value={label.serial}
+              valueStyle={{ fontFamily: 'DM Mono,monospace', fontStyle: 'normal', fontSize: 14, letterSpacing: '0.06em' }}
+            />
+          </div>
+        </div>
+
+        <div style={{ height: 24 }}/>
+      </div>
+
+      {/* Scroll fade into bottom panel */}
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 145, height: 40, background: `linear-gradient(to top, ${T.base}, transparent)`, pointerEvents: 'none', zIndex: 5 }}/>
+
+      {/* ── Bottom action panel ── */}
+      <div style={{ flexShrink: 0, padding: '12px 20px 36px', background: T.base, borderTop: `1px solid ${T.borderFaint}`, position: 'relative', zIndex: 10 }}>
+
+        {/* Primary: Export */}
+        <button
+          onPointerDown={() => setExpPressed(true)}
+          onPointerUp={() => { setExpPressed(false); setSheetOpen(true); }}
+          onPointerLeave={() => setExpPressed(false)}
+          style={{
+            width: '100%', height: 50, border: 'none', borderRadius: 2,
+            background: ink, color: T.base,
+            fontFamily: 'DM Sans,sans-serif', fontSize: 13, fontWeight: 500,
+            textTransform: 'uppercase', letterSpacing: '0.12em',
+            cursor: 'pointer',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+            boxShadow: expPressed ? 'none' : `0 3px 0 ${family.shadow}`,
+            transform: expPressed ? 'translateY(3px)' : 'translateY(0)',
+            transition: 'transform 80ms ease, box-shadow 80ms ease',
+          }}
+        >
+          <IconDownload color={T.base}/>
+          Export Stamp
+        </button>
+
+        {/* Secondary: Share · Copy */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, marginTop: 10 }}>
+          <button
+            onClick={() => setSheetOpen(true)}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'DM Sans,sans-serif', fontSize: 12, color: T.inkFaint, letterSpacing: '0.02em', padding: '4px 0' }}
+          >
+            Share Image
+          </button>
+          <div style={{ width: 1, height: 11, background: T.border, opacity: 0.55 }}/>
+          <button style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'DM Sans,sans-serif', fontSize: 12, color: T.inkFaint, letterSpacing: '0.02em', padding: '4px 0' }}>
+            Copy Image
+          </button>
+        </div>
+
+        {/* Resolution note */}
+        <div style={{ textAlign: 'center', marginTop: 8 }}>
+          <span style={{ fontFamily: 'DM Mono,monospace', fontSize: 8.5, letterSpacing: '0.12em', color: T.inkFaint, opacity: 0.42 }}>2048 × 3277 · PNG · Full Resolution</span>
+        </div>
+      </div>
+
+      {/* Export sheet overlay */}
+      {sheetOpen && (
+        <ExportSheet
+          family={family}
+          label={label}
+          onClose={() => setSheetOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ─── Phone frame wrapper ─────────────────────────────────────────── */
+function PhoneFrame({ label, children }) {
+  return (
+    <div className="frame-col">
+      <div className="frame-label">{label}</div>
+      <div className="phone-outer">
+        <div className="phone-screen">
+          <div className="dynamic-island"/>
+          {children}
+          <div className="home-bar"/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── App ─────────────────────────────────────────────────────────── */
+function App() {
+  return (
+    <div style={{ display: 'flex', gap: 56, alignItems: 'flex-start' }}>
+
+      <PhoneFrame label="11 — Stamp Detail · Forest">
+        <StampDetailScreen
+          inkId="forest"
+          themeId="japanese"
+          label={{
+            subject:    'Kinkaku-ji',
+            series:     'Japan Collection',
+            location:   'Kyoto, Japan',
+            date:       'November 2025',
+            collection: 'Kyoto, November',
+            serial:     '#001',
+            year:       '2025',
+          }}
+          hatch={{ a1: 45, a2: -45, d: 9 }}
+          initSheetOpen={false}
+        />
+      </PhoneFrame>
+
+      <PhoneFrame label="12 — Stamp Detail · Export Sheet">
+        <StampDetailScreen
+          inkId="terra"
+          themeId="japanese"
+          label={{
+            subject:    'Bamboo Grove',
+            series:     'Japan Collection',
+            location:   'Arashiyama, Japan',
+            date:       'November 2025',
+            collection: 'Kyoto, November',
+            serial:     '#002',
+            year:       '2025',
+          }}
+          hatch={{ a1: 90, a2: null, d: 7 }}
+          initSheetOpen={true}
+        />
+      </PhoneFrame>
+
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

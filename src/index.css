@@ -1,0 +1,166 @@
+/* ─── Stampt — Global stylesheet ──────────────────────────────────────────
+   Design tokens mirror the Stampt Design System (tokens/colors|typography|
+   spacing.css). Keep token values in sync with that source of truth.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&family=DM+Mono:wght@400;500&display=swap');
+
+@font-face {
+  font-family: 'Novela Display';
+  src: url('/fonts/Novela-DisplayRegular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --color-base:          #F7F2E9;
+  --color-base-deep:     #EDE5D0;
+  --color-base-stamp:    #F0EAD6;
+  --color-ink:           #1C1810;
+  --color-ink-muted:     #4A4236;
+  --color-ink-faint:     #8C7E6E;
+  --color-border:        #C8BEA8;
+  --color-border-faint:  #E0D8C8;
+
+  --color-forest-1: #1B4332;
+  --color-terra-1:  #B5481E;
+  --color-terra-dark: #9A3324;
+  --color-indigo-1: #1C2B4A;
+  --color-sepia-1:  #5C4530;
+
+  --color-accent:      var(--color-terra-1);
+  --surface-page:      var(--color-base);
+  --surface-card:      var(--color-base-deep);
+  --surface-stamp:     var(--color-base-stamp);
+  --text-primary:      var(--color-ink);
+  --text-secondary:    var(--color-ink-muted);
+  --text-muted:        var(--color-ink-faint);
+  --text-inverse:      var(--color-base);
+
+  --font-display: 'Novela Display', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --font-body:    'DM Sans', 'Gill Sans MT', Optima, 'Trebuchet MS', system-ui, sans-serif;
+  --font-mono:    'DM Mono', 'Courier New', Courier, monospace;
+
+  --text-2xs: 10px; --text-xs: 11px; --text-sm: 13px; --text-base: 15px;
+  --text-md: 17px; --text-lg: 20px; --text-xl: 24px; --text-2xl: 30px;
+  --text-3xl: 38px; --text-4xl: 52px; --text-5xl: 68px;
+
+  --tracking-tight: -0.025em; --tracking-wide: 0.04em; --tracking-wider: 0.10em;
+  --tracking-widest: 0.18em; --tracking-stamp: 0.24em;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-16: 64px;
+
+  --radius-sm: 2px; --radius-md: 4px; --radius-lg: 8px; --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 4px rgba(28,24,16,0.12), 0 1px 2px rgba(28,24,16,0.08);
+  --shadow-md: 0 4px 12px rgba(28,24,16,0.12), 0 2px 4px rgba(28,24,16,0.08);
+  --shadow-stamp: 2px 3px 10px rgba(28,24,16,0.22), 1px 1px 0 rgba(28,24,16,0.08);
+  --shadow-pressed: inset 0 1px 4px rgba(28,24,16,0.22), inset 0 1px 2px rgba(28,24,16,0.14);
+
+  --ease-stamp: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --duration-fast: 80ms; --duration-base: 160ms; --duration-slow: 280ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root { height: 100%; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background: var(--color-base);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 9999;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px;
+}
+
+button { font-family: inherit; }
+button:focus { outline: none; }
+input:focus { outline: none; }
+
+.scroller { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.scroller::-webkit-scrollbar { display: none; }
+
+/* ─── App container (mobile) ─────────────────────────────────────────── */
+.app-container {
+  height: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ─── App container (desktop — sidebar + main) ──────────────────────── */
+.app-desktop {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.app-desktop .app-main {
+  flex: 1;
+  min-width: 0;
+  background: var(--color-base);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── Responsive grids ───────────────────────────────────────────────── */
+.grid-collections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+}
+
+.grid-stamps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+}
+
+@media (min-width: 480px) {
+  .grid-collections { grid-template-columns: repeat(3, 1fr); }
+  .grid-stamps { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 768px) {
+  .grid-collections { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .grid-stamps { grid-template-columns: repeat(3, 1fr); gap: 16px 14px; }
+}
+
+@media (min-width: 1100px) {
+  .grid-stamps { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (min-width: 1400px) {
+  .grid-stamps { grid-template-columns: repeat(5, 1fr); }
+}
+
+/* Shared keyframes used across screens */
+@keyframes scan {
+  0%   { transform: translateY(0px);   opacity: 0; }
+  6%   { opacity: 0.55; }
+  75%  { transform: translateY(280px); opacity: 0.55; }
+  92%  { opacity: 0; }
+  100% { transform: translateY(0px);   opacity: 0; }
+}
+@keyframes pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.80; } }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }

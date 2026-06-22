@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<!-- @template name="Mobile Mockup — Your Stamp" description="iPhone frame showing the final stamp result screen. Switch ink families live — Terracotta, Forest, Indigo, Sepia." -->
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+  <script src="./ds-base.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #D0C9BE; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 48px 24px; }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+    button:focus { outline: none; }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</helmet>
+
+<div style="display:flex; flex-direction:column; align-items:center; gap:36px;">
+
+  <!-- Frame label -->
+  <div style="font-family:'DM Sans',sans-serif; font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:0.22em; color:rgba(28,24,16,0.38);">Your Stamp · Final Result</div>
+
+  <!-- Phone outer bezel -->
+  <div style="width:393px; background:#18150F; border-radius:54px; padding:14px; box-shadow:0 0 0 1px rgba(255,255,255,0.07), inset 0 0 0 1px rgba(255,255,255,0.04), 0 48px 80px rgba(0,0,0,0.38), 0 20px 36px rgba(0,0,0,0.22);">
+    <div style="width:100%; height:780px; border-radius:42px; overflow:hidden; background:#F7F2E9; position:relative; display:flex; flex-direction:column;">
+
+      <!-- Dynamic island -->
+      <div style="position:absolute; top:13px; left:50%; transform:translateX(-50%); width:120px; height:34px; background:#18150F; border-radius:20px; z-index:30; pointer-events:none;"></div>
+      <!-- Home bar -->
+      <div style="position:absolute; bottom:9px; left:50%; transform:translateX(-50%); width:134px; height:5px; background:rgba(28,24,16,0.18); border-radius:3px; z-index:30; pointer-events:none;"></div>
+
+      <!-- STATUS BAR -->
+      <div style="height:50px; display:flex; align-items:flex-end; justify-content:space-between; padding:0 28px 8px; flex-shrink:0;">
+        <span style="font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; color:#1C1810; letter-spacing:-0.01em;">9:41</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="none">
+            <rect x="0" y="6" width="3" height="6" rx=".8" fill="#1C1810" opacity=".5"/>
+            <rect x="4.5" y="4" width="3" height="8" rx=".8" fill="#1C1810" opacity=".5"/>
+            <rect x="9" y="1.5" width="3" height="10.5" rx=".8" fill="#1C1810" opacity=".5"/>
+            <rect x="13.5" y="0" width="3" height="12" rx=".8" fill="#1C1810"/>
+          </svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
+            <path d="M8 9.5a1 1 0 110 2 1 1 0 010-2z" fill="#1C1810"/>
+            <path d="M5.1 7A4.1 4.1 0 0110.9 7" stroke="#1C1810" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M2.3 4.2A8.2 8.2 0 0113.7 4.2" stroke="#1C1810" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>
+          </svg>
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+            <rect x=".6" y=".6" width="20.8" height="10.8" rx="2.4" stroke="#1C1810" stroke-width="1.2"/>
+            <rect x="22" y="4" width="2.5" height="4" rx="1.2" fill="#1C1810" opacity=".35"/>
+            <rect x="2" y="2" width="13.5" height="8" rx="1.5" fill="#1C1810"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- NAV -->
+      <div style="height:48px; display:flex; align-items:center; justify-content:space-between; padding:0 20px; flex-shrink:0;">
+        <div style="width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1810" stroke-width="1.7" stroke-linecap="round"><path d="M19 12H5M5 12l7-7M5 12l7 7"/></svg>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:1px;">
+          <span style="font-family:'DM Sans',sans-serif; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:0.20em; color:#1C1810;">Your</span>
+          <span style="font-family:'DM Sans',sans-serif; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:0.20em; color:#1C1810;">Stamp</span>
+        </div>
+        <span style="font-family:'DM Mono',monospace; font-size:11px; color:#8C7E6E; letter-spacing:0.06em;">2 / 2</span>
+      </div>
+
+      <!-- PERF DIVIDER -->
+      <div style="position:relative; height:18px; background:#EDE5D0; flex-shrink:0; margin:2px 0;">
+        <div style="position:absolute; top:-5px; left:0; right:0; height:10px; background-image:radial-gradient(circle at 50% 50%, #F7F2E9 4.5px, transparent 5px); background-size:16px 10px; background-position:8px 50%; background-repeat:repeat-x;"></div>
+        <div style="position:absolute; bottom:-5px; left:0; right:0; height:10px; background-image:radial-gradient(circle at 50% 50%, #F7F2E9 4.5px, transparent 5px); background-size:16px 10px; background-position:8px 50%; background-repeat:repeat-x;"></div>
+      </div>
+
+      <!-- SCROLL CONTENT -->
+      <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; align-items:center; padding:32px 24px 80px; gap:24px;">
+
+        <!-- STAMP CARD -->
+        <div style="{{ stampWrap }}">
+          <div style="background:#F0EAD6; width:248px; padding:13px 13px 15px; display:flex; flex-direction:column; gap:9px; -webkit-mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat; mask:radial-gradient(circle at 50% 0,transparent 4.5px,#000 5px) 8px 0/16px 10px repeat-x,radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 8px 100%/16px 10px repeat-x,radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 8px/10px 16px repeat-y,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 8px/10px 16px repeat-y,linear-gradient(#000,#000) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat;">
+
+            <!-- Series top -->
+            <div style="text-align:center; padding:2px 0 4px;">
+              <span style="{{ seriesTxt }}">{{ inkSeries }}</span>
+            </div>
+
+            <!-- Image area -->
+            <div style="width:100%; aspect-ratio:4/5; position:relative; overflow:hidden;">
+              <div style="{{ hatch }}"></div>
+              <!-- Corner marks -->
+              <div style="position:absolute; top:8px; left:8px; width:12px; height:12px; border-top:1.5px solid {{ inkColor }}; border-left:1.5px solid {{ inkColor }}; opacity:0.4;"></div>
+              <div style="position:absolute; top:8px; right:8px; width:12px; height:12px; border-top:1.5px solid {{ inkColor }}; border-right:1.5px solid {{ inkColor }}; opacity:0.4;"></div>
+              <div style="position:absolute; bottom:8px; left:8px; width:12px; height:12px; border-bottom:1.5px solid {{ inkColor }}; border-left:1.5px solid {{ inkColor }}; opacity:0.4;"></div>
+              <div style="position:absolute; bottom:8px; right:8px; width:12px; height:12px; border-bottom:1.5px solid {{ inkColor }}; border-right:1.5px solid {{ inkColor }}; opacity:0.4;"></div>
+              <!-- Postmark -->
+              <div style="position:absolute; bottom:10px; right:10px; opacity:0.38;">
+                <div style="width:46px; height:46px; border-radius:50%; border:1.5px solid {{ inkColor }}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; position:relative;">
+                  <div style="position:absolute; inset:4px; border-radius:50%; border:0.75px solid {{ inkColor }}; opacity:0.4;"></div>
+                  <span style="font-family:'DM Sans',sans-serif; font-size:5px; font-weight:600; text-transform:uppercase; letter-spacing:0.18em; color:{{ inkColor }}; position:relative;">NIPPON</span>
+                  <div style="position:relative; display:flex; flex-direction:column; gap:1.5px; width:16px;">
+                    <span style="display:block; height:1px; background:{{ inkColor }}; opacity:0.7;"></span>
+                    <span style="display:block; height:1px; background:{{ inkColor }}; opacity:0.7;"></span>
+                    <span style="display:block; height:1px; background:{{ inkColor }}; opacity:0.7;"></span>
+                  </div>
+                  <span style="font-family:'DM Mono',monospace; font-size:4.5px; letter-spacing:0.1em; color:{{ inkColor }}; position:relative; opacity:0.8;">2026</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div style="{{ stampFooter }}">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                <span style="{{ nameTxt }}">Kinkaku-ji</span>
+                <span style="{{ denomTxt }}">50</span>
+              </div>
+              <span style="{{ metaTxt }}">Stampt · XI·2025</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metadata row -->
+        <div style="width:100%; display:flex; flex-direction:column; gap:0; border-top:1px solid #E0D8C8; border-bottom:1px solid #E0D8C8;">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid #E0D8C8;">
+            <span style="font-family:'DM Sans',sans-serif; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:0.18em; color:#8C7E6E;">Ink Theme</span>
+            <span style="font-family:'DM Sans',sans-serif; font-size:12px; font-weight:500; color:{{ inkColor }};">{{ inkLabel }}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid #E0D8C8;">
+            <span style="font-family:'DM Sans',sans-serif; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:0.18em; color:#8C7E6E;">Series</span>
+            <span style="font-family:'DM Sans',sans-serif; font-size:11px; color:#4A4236;">{{ inkSeries }}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:11px 0;">
+            <span style="font-family:'DM Sans',sans-serif; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:0.18em; color:#8C7E6E;">Collection</span>
+            <span style="font-family:'DM Sans',sans-serif; font-size:11px; color:#4A4236;">Japan Collection</span>
+          </div>
+        </div>
+
+        <!-- CTAs -->
+        <div style="width:100%; display:flex; flex-direction:column; gap:10px;">
+          <button style="{{ saveBtn }}">Save to Collection</button>
+          <button style="width:100%; font-family:'DM Sans',sans-serif; font-size:12px; font-weight:500; text-transform:uppercase; letter-spacing:0.10em; background:transparent; color:#1C1810; border:1.5px solid #1C1810; border-radius:2px; padding:14px 24px; cursor:pointer; line-height:1;">Share</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- INK FAMILY SELECTOR (outside phone) -->
+  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center;">
+    <button onClick="{{ setTerra }}"  style="{{ terraBtn }}"><span style="width:8px; height:8px; background:#B5481E; border-radius:1px; flex-shrink:0; display:inline-block;"></span>Terracotta</button>
+    <button onClick="{{ setForest }}" style="{{ forestBtn }}"><span style="width:8px; height:8px; background:#1B4332; border-radius:1px; flex-shrink:0; display:inline-block;"></span>Forest</button>
+    <button onClick="{{ setIndigo }}" style="{{ indigoBtn }}"><span style="width:8px; height:8px; background:#1C2B4A; border-radius:1px; flex-shrink:0; display:inline-block;"></span>Indigo</button>
+    <button onClick="{{ setSepia }}"  style="{{ sepiaBtn }}"><span style="width:8px; height:8px; background:#5C4530; border-radius:1px; flex-shrink:0; display:inline-block;"></span>Sepia</button>
+  </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;inkFamily&quot;: {
+    &quot;editor&quot;: &quot;enum&quot;,
+    &quot;options&quot;: [&quot;terra&quot;, &quot;forest&quot;, &quot;indigo&quot;, &quot;sepia&quot;],
+    &quot;default&quot;: &quot;terra&quot;,
+    &quot;tsType&quot;: &quot;'terra' | 'forest' | 'indigo' | 'sepia'&quot;
+  }
+}">
+class Component extends DCLogic {
+  state = { inkFamily: 'terra' };
+
+  componentDidMount() {
+    if (this.props.inkFamily) this.setState({ inkFamily: this.props.inkFamily });
+  }
+
+  componentDidUpdate(prevProps) {
+    if (this.props.inkFamily !== prevProps.inkFamily && this.props.inkFamily) {
+      this.setState({ inkFamily: this.props.inkFamily });
+    }
+  }
+
+  renderVals() {
+    const f = this.state.inkFamily ?? 'terra';
+    const map = {
+      terra:  { c: '#B5481E', s: 'rgba(181,72,30,0.52)', series: 'Imperial Series · Vol. 1',        label: 'Terracotta' },
+      forest: { c: '#1B4332', s: 'rgba(27,67,50,0.52)',  series: 'Japan Collection',                label: 'Forest'     },
+      indigo: { c: '#1C2B4A', s: 'rgba(28,43,74,0.52)',  series: "Explorer's Passport · Vol. 3",    label: 'Indigo'     },
+      sepia:  { c: '#5C4530', s: 'rgba(92,69,48,0.52)',  series: 'Archive Series · Vol. 8',         label: 'Sepia'      },
+    };
+    const { c, s, series, label } = map[f] ?? map.terra;
+
+    const btnBase = {
+      display: 'flex', alignItems: 'center', gap: '8px',
+      padding: '9px 18px', borderRadius: '2px', cursor: 'pointer',
+      fontFamily: "'DM Sans',sans-serif", fontSize: '11px', fontWeight: '500',
+      textTransform: 'uppercase', letterSpacing: '0.16em', lineHeight: 1,
+    };
+    const btn = (id) => {
+      const { c: bc } = map[id];
+      const active = f === id;
+      return {
+        ...btnBase,
+        background: active ? `${bc}1A` : 'transparent',
+        border: `1.5px solid ${active ? bc : 'rgba(28,24,16,0.18)'}`,
+        color: active ? bc : '#4A4236',
+      };
+    };
+
+    return {
+      inkColor:  c,
+      inkLabel:  label,
+      inkSeries: series,
+
+      stampWrap:   { filter: `drop-shadow(3px 5px 18px ${s})` },
+      hatch:       { position: 'absolute', inset: 0, backgroundImage: `repeating-linear-gradient(45deg,${c} 0,${c} .5px,transparent 0,transparent 50%),repeating-linear-gradient(-45deg,${c} 0,${c} .5px,transparent 0,transparent 50%)`, backgroundSize: '8px 8px', opacity: 0.14 },
+      stampFooter: { borderTop: `1px solid ${c}22`, paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '3px' },
+
+      seriesTxt: { fontFamily: "'DM Sans',sans-serif", fontSize: '7.5px', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.24em', color: c, opacity: 0.60 },
+      nameTxt:   { fontFamily: "'Novela Display',Georgia,serif", fontSize: '22px', color: c, letterSpacing: '-0.01em', lineHeight: 1.1 },
+      denomTxt:  { fontFamily: "'DM Sans',sans-serif", fontSize: '17px', fontWeight: 600, color: c, letterSpacing: '0.04em' },
+      metaTxt:   { fontFamily: "'DM Sans',sans-serif", fontSize: '7px', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.18em', color: c, opacity: 0.55 },
+
+      saveBtn: {
+        width: '100%', fontFamily: "'DM Sans',sans-serif", fontSize: '12px', fontWeight: 500,
+        textTransform: 'uppercase', letterSpacing: '0.10em',
+        background: c, color: '#F7F2E9', border: 'none',
+        borderRadius: '2px', padding: '15px 24px', cursor: 'pointer', lineHeight: 1,
+        boxShadow: `0 3px 0 ${s}`,
+      },
+
+      terraBtn:  btn('terra'),
+      forestBtn: btn('forest'),
+      indigoBtn: btn('indigo'),
+      sepiaBtn:  btn('sepia'),
+
+      setTerra:  () => this.setState({ inkFamily: 'terra'  }),
+      setForest: () => this.setState({ inkFamily: 'forest' }),
+      setIndigo: () => this.setState({ inkFamily: 'indigo' }),
+      setSepia:  () => this.setState({ inkFamily: 'sepia'  }),
+    };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,759 @@
+<!-- @dsCard group="Brand" viewport="700x720" name="Style Tile" subtitle="Typography · Color · Components · Motifs" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=800">
+  <title>Stampt — Style Tile No. 1</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--color-base, #F7F2E9);
+      color: var(--color-ink, #1C1810);
+      font-family: var(--font-body, 'DM Sans', system-ui, sans-serif);
+      min-height: 100vh;
+    }
+
+    /* Paper texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    .tile { max-width: 760px; margin: 0 auto; }
+    .section { padding: 44px 48px 0; }
+    .section:last-child { padding-bottom: 72px; }
+
+    /* Section label */
+    .sec-label {
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      color: var(--color-ink-faint, #8C7E6E);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .sec-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--color-border-faint, #E0D8C8);
+    }
+
+    /* ── Header ──────────────────────────────────── */
+    .header {
+      background: var(--color-ink, #1C1810);
+      padding: 30px 48px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--color-terra-1, #B5481E);
+    }
+    .header-wordmark {
+      font-family: var(--font-display, Georgia, serif);
+      font-size: 58px;
+      color: var(--color-base, #F7F2E9);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .header-meta {
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.20em;
+      color: rgba(247,242,233,0.38);
+    }
+
+    /* ── Perforated divider ──────────────────────── */
+    .perf {
+      position: relative;
+      height: 20px;
+      background: var(--color-base-deep, #EDE5D0);
+      margin: 44px 0 0;
+    }
+    .perf::before, .perf::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      height: 10px;
+      background-image: radial-gradient(circle at 50% 50%, var(--color-base, #F7F2E9) 4.5px, transparent 5px);
+      background-size: 16px 10px;
+      background-position: 8px 50%;
+      background-repeat: repeat-x;
+    }
+    .perf::before { top:    -5px; }
+    .perf::after  { bottom: -5px; }
+
+    /* ── Typography ──────────────────────────────── */
+    .type-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+    .font-label {
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--color-ink-faint, #8C7E6E);
+      margin-bottom: 18px;
+    }
+    .type-display-xl {
+      font-family: var(--font-display, Georgia, serif);
+      font-size: 52px;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--color-ink);
+    }
+    .type-display-lg {
+      font-family: var(--font-display, Georgia, serif);
+      font-size: 32px;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--color-ink);
+      margin-top: 14px;
+    }
+    .type-display-md {
+      font-family: var(--font-display, Georgia, serif);
+      font-size: 19px;
+      line-height: 1.4;
+      color: var(--color-ink-muted, #4A4236);
+      margin-top: 10px;
+    }
+    .type-display-body {
+      font-family: var(--font-display, Georgia, serif);
+      font-size: 14px;
+      line-height: 1.72;
+      color: var(--color-ink-muted, #4A4236);
+      margin-top: 18px;
+      border-top: 1px solid var(--color-border-faint, #E0D8C8);
+      padding-top: 14px;
+    }
+    .sans-scale { display: flex; flex-direction: column; gap: 0; }
+    .sans-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--color-border-faint, #E0D8C8);
+    }
+    .sans-row:first-child { border-top: 1px solid var(--color-border-faint, #E0D8C8); }
+    .sans-wt {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--color-ink-faint, #8C7E6E);
+      min-width: 32px;
+    }
+
+    /* Type pairing panel */
+    .type-pairing {
+      border: 1.5px solid var(--color-border, #C8BEA8);
+      padding: 22px 26px 24px;
+      margin-top: 36px;
+      background: var(--color-base-stamp, #F0EAD6);
+    }
+    .pairing-meta {
+      font-size: 9.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      color: var(--color-terra-1, #B5481E);
+      margin-bottom: 7px;
+    }
+    .pairing-title {
+      font-family: var(--font-display, Georgia, serif);
+      font-size: 27px;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 8px;
+    }
+    .pairing-body {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--color-ink-muted, #4A4236);
+    }
+
+    /* ── Color swatches ──────────────────────────── */
+    .swatch-family {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .family-name {
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--color-ink-faint, #8C7E6E);
+      min-width: 76px;
+    }
+    .swatches { display: flex; gap: 6px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .swatch-block { width: 58px; height: 44px; border-radius: 2px; }
+    .swatch-hex {
+      font-family: var(--font-mono, monospace);
+      font-size: 8.5px;
+      color: var(--color-ink-faint, #8C7E6E);
+      letter-spacing: 0.03em;
+    }
+
+    /* ── Buttons ─────────────────────────────────── */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-body, sans-serif);
+      font-size: 11.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.10em;
+      border-radius: 2px;
+      padding: 11px 20px;
+      cursor: pointer;
+      line-height: 1;
+      transition: transform 80ms, box-shadow 80ms;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--color-ink, #1C1810);
+      color: var(--color-base, #F7F2E9);
+      border: 2px solid var(--color-ink, #1C1810);
+      box-shadow: 0 3px 0 rgba(28,24,16,0.52);
+    }
+    .btn-primary:active { transform: translateY(3px); box-shadow: none; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--color-ink, #1C1810);
+      border: 1.5px solid var(--color-ink, #1C1810);
+    }
+    .btn-secondary:hover { background: rgba(28,24,16,0.05); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--color-ink-muted, #4A4236);
+      border: 1.5px solid transparent;
+      text-transform: none;
+      letter-spacing: 0.04em;
+      font-weight: 400;
+      font-size: 13px;
+    }
+    .btn-forest {
+      background: var(--color-forest-1, #1B4332);
+      color: #F7F2E9;
+      border: 2px solid var(--color-forest-1, #1B4332);
+      box-shadow: 0 3px 0 rgba(27,67,50,0.52);
+    }
+    .btn-forest:active { transform: translateY(3px); box-shadow: none; }
+    .btn-terra {
+      background: var(--color-terra-1, #B5481E);
+      color: #F7F2E9;
+      border: 2px solid var(--color-terra-1, #B5481E);
+      box-shadow: 0 3px 0 rgba(181,72,30,0.52);
+    }
+    .btn-terra:active { transform: translateY(3px); box-shadow: none; }
+    .btn-indigo {
+      background: var(--color-indigo-1, #1C2B4A);
+      color: #F7F2E9;
+      border: 2px solid var(--color-indigo-1, #1C2B4A);
+      box-shadow: 0 3px 0 rgba(28,43,74,0.52);
+    }
+    .btn-indigo:active { transform: translateY(3px); box-shadow: none; }
+    .btn-disabled {
+      background: var(--color-ink, #1C1810);
+      color: var(--color-base, #F7F2E9);
+      border: 2px solid var(--color-ink, #1C1810);
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* ── Badges ──────────────────────────────────── */
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 18px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-body, sans-serif);
+      font-size: 9.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      border-radius: 1px;
+      padding: 4px 9px;
+      border: 1px solid transparent;
+    }
+    .bdg-default { background: var(--color-base-deep, #EDE5D0); color: var(--color-ink-muted, #4A4236); border-color: var(--color-border, #C8BEA8); }
+    .bdg-forest  { background: rgba(27,67,50,0.10);   color: var(--color-forest-1, #1B4332);  border-color: rgba(27,67,50,0.25); }
+    .bdg-terra   { background: rgba(181,72,30,0.10);  color: var(--color-terra-1, #B5481E);   border-color: rgba(181,72,30,0.25); }
+    .bdg-indigo  { background: rgba(28,43,74,0.10);   color: var(--color-indigo-1, #1C2B4A);  border-color: rgba(28,43,74,0.25); }
+    .bdg-sepia   { background: rgba(92,69,48,0.10);   color: var(--color-sepia-1, #5C4530);   border-color: rgba(92,69,48,0.25); }
+    .bdg-ink     { background: var(--color-ink, #1C1810); color: var(--color-base, #F7F2E9); }
+
+    /* ── Input ───────────────────────────────────── */
+    .input-wrap { margin-top: 20px; max-width: 300px; display: flex; flex-direction: column; gap: 6px; }
+    .input-label-text {
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--color-ink-muted, #4A4236);
+    }
+    .input-field {
+      width: 100%;
+      font-family: var(--font-body, sans-serif);
+      font-size: 14px;
+      color: var(--color-ink);
+      background: var(--color-base, #F7F2E9);
+      border: 1.5px solid var(--color-border, #C8BEA8);
+      border-radius: 2px;
+      padding: 11px 13px;
+      outline: none;
+      transition: border-color 150ms;
+    }
+    .input-field:focus { border-color: var(--color-ink, #1C1810); }
+    .input-hint-text { font-size: 11px; color: var(--color-ink-faint, #8C7E6E); }
+
+    /* ── Stamp cards ─────────────────────────────── */
+    .stamp-row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+    .stamp-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      filter: drop-shadow(2px 3px 10px rgba(28,24,16,0.20));
+    }
+    .stamp-paper {
+      --r: 5px;
+      --g: 16px;
+      background: var(--color-base-stamp, #F0EAD6);
+      padding: 11px 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 178px;
+      -webkit-mask:
+        radial-gradient(circle at 50% 0,    transparent calc(var(--r) - .5px), #000 var(--r)) calc(var(--g)/2) 0    / var(--g) calc(var(--r)*2) repeat-x,
+        radial-gradient(circle at 50% 100%, transparent calc(var(--r) - .5px), #000 var(--r)) calc(var(--g)/2) 100% / var(--g) calc(var(--r)*2) repeat-x,
+        radial-gradient(circle at 0   50%,  transparent calc(var(--r) - .5px), #000 var(--r)) 0    calc(var(--g)/2) / calc(var(--r)*2) var(--g) repeat-y,
+        radial-gradient(circle at 100% 50%, transparent calc(var(--r) - .5px), #000 var(--r)) 100% calc(var(--g)/2) / calc(var(--r)*2) var(--g) repeat-y,
+        linear-gradient(#000,#000) var(--r) var(--r) / calc(100% - var(--r)*2) calc(100% - var(--r)*2) no-repeat;
+      mask:
+        radial-gradient(circle at 50% 0,    transparent calc(var(--r) - .5px), #000 var(--r)) calc(var(--g)/2) 0    / var(--g) calc(var(--r)*2) repeat-x,
+        radial-gradient(circle at 50% 100%, transparent calc(var(--r) - .5px), #000 var(--r)) calc(var(--g)/2) 100% / var(--g) calc(var(--r)*2) repeat-x,
+        radial-gradient(circle at 0   50%,  transparent calc(var(--r) - .5px), #000 var(--r)) 0    calc(var(--g)/2) / calc(var(--r)*2) var(--g) repeat-y,
+        radial-gradient(circle at 100% 50%, transparent calc(var(--r) - .5px), #000 var(--r)) 100% calc(var(--g)/2) / calc(var(--r)*2) var(--g) repeat-y,
+        linear-gradient(#000,#000) var(--r) var(--r) / calc(100% - var(--r)*2) calc(100% - var(--r)*2) no-repeat;
+    }
+    .stamp-image {
+      width: 100%;
+      aspect-ratio: 4/5;
+      overflow: hidden;
+      position: relative;
+    }
+    .stamp-hatch {
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(45deg,  currentColor 0, currentColor .5px, transparent 0, transparent 50%),
+        repeating-linear-gradient(-45deg, currentColor 0, currentColor .5px, transparent 0, transparent 50%);
+      background-size: 8px 8px;
+      opacity: 0.13;
+    }
+    .stamp-footer {
+      border-top: 1px solid rgba(0,0,0,0.10);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stamp-series {
+      font-family: var(--font-body, sans-serif);
+      font-size: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.20em;
+      opacity: 0.65;
+    }
+    .stamp-label-text {
+      font-family: var(--font-display, Georgia, serif);
+      font-size: 17px;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+    .stamp-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 2px;
+    }
+    .stamp-country {
+      font-family: var(--font-body, sans-serif);
+      font-size: 7.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      opacity: 0.65;
+    }
+    .stamp-denom {
+      font-family: var(--font-body, sans-serif);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Motifs row ──────────────────────────────── */
+    .motifs-row {
+      display: flex;
+      gap: 48px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      margin-top: 36px;
+    }
+    .motif-item { display: flex; flex-direction: column; gap: 12px; }
+    .motif-label {
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--color-ink-faint, #8C7E6E);
+    }
+
+    /* Perf strip motif */
+    .perf-strip {
+      position: relative;
+      height: 20px;
+      width: 240px;
+      background: var(--color-base-deep, #EDE5D0);
+    }
+    .perf-strip::before, .perf-strip::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      height: 10px;
+      background-image: radial-gradient(circle at 50% 50%, var(--color-base, #F7F2E9) 4.5px, transparent 5px);
+      background-size: 16px 10px;
+      background-position: 8px 50%;
+      background-repeat: repeat-x;
+    }
+    .perf-strip::before { top: -5px; }
+    .perf-strip::after  { bottom: -5px; }
+
+    /* Postmark */
+    .postmark {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 2.5px solid var(--color-ink, #1C1810);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      position: relative;
+    }
+    .postmark::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px solid rgba(28,24,16,0.30);
+    }
+    .postmark-city {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.20em;
+      color: var(--color-ink);
+    }
+    .postmark-lines { display: flex; flex-direction: column; gap: 2.5px; width: 42px; }
+    .postmark-lines span { display: block; height: 1.5px; background: var(--color-ink); opacity: 0.55; }
+    .postmark-date {
+      font-family: var(--font-mono, monospace);
+      font-size: 7.5px;
+      letter-spacing: 0.10em;
+      color: var(--color-ink-muted);
+    }
+
+    /* Surface tiles */
+    .surface-row { display: flex; gap: 8px; }
+    .surface-tile {
+      flex: 1;
+      height: 64px;
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 8px 10px;
+      border: 1px solid var(--color-border-faint, #E0D8C8);
+    }
+    .surface-tile-name { font-size: 9px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; color: var(--color-ink-faint); }
+    .surface-tile-hex  { font-family: var(--font-mono, monospace); font-size: 8px; color: var(--color-ink-faint); margin-top: 2px; }
+  </style>
+</head>
+<body>
+<div class="tile">
+
+  <!-- ══════ HEADER ══════════════════════════════════ -->
+  <header class="header">
+    <span class="header-wordmark">Stampt</span>
+    <span class="header-meta">Style Tile · No. 1 · 2026</span>
+  </header>
+
+  <!-- ══════ TYPOGRAPHY ══════════════════════════════ -->
+  <section class="section">
+    <div class="sec-label">01 — Typography</div>
+    <div class="type-grid">
+
+      <!-- Novela Display column -->
+      <div>
+        <p class="font-label">Novela Display — Regular</p>
+        <p class="type-display-xl">Archive<br>Series 08</p>
+        <p class="type-display-lg">Kyoto, November</p>
+        <p class="type-display-md">Swan · Natural Archive</p>
+        <p class="type-display-body">A record of places visited, plants observed, moments pressed into ink and paper. Each stamp holds the light of a particular afternoon.</p>
+      </div>
+
+      <!-- DM Sans column -->
+      <div>
+        <p class="font-label">DM Sans — UI &amp; Body</p>
+        <div class="sans-scale">
+          <div class="sans-row">
+            <span class="sans-wt">300</span>
+            <span style="font-weight:300; font-size:17px; color:var(--color-ink-muted);">Field notes, hand-pressed</span>
+          </div>
+          <div class="sans-row">
+            <span class="sans-wt">400</span>
+            <span style="font-weight:400; font-size:14px;">Each stamp tells a story of where you've been.</span>
+          </div>
+          <div class="sans-row">
+            <span class="sans-wt">500</span>
+            <span style="font-weight:500; font-size:15px;">My Collections · 24 stamps</span>
+          </div>
+          <div class="sans-row">
+            <span class="sans-wt">600</span>
+            <span style="font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:0.09em;">Create New Stamp</span>
+          </div>
+          <div class="sans-row" style="border-bottom:none;">
+            <span class="sans-wt" style="font-size:9px;">Stamp</span>
+            <span style="font-weight:500; font-size:9px; text-transform:uppercase; letter-spacing:0.24em; color:var(--color-ink-muted);">Archive Series 08 · Nippon · 50</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Type pairing panel -->
+    <div class="type-pairing">
+      <p class="pairing-meta">Botanical Archive 01 · Stampt · 2026</p>
+      <p class="pairing-title">Ginkgo, Japan</p>
+      <p class="pairing-body">Collected on the western slopes of Yoshinoyama, late autumn. Ink pressed on warm off-white archival paper, edition of one.</p>
+    </div>
+  </section>
+
+  <div class="perf"></div>
+
+  <!-- ══════ COLOR SYSTEM ════════════════════════════ -->
+  <section class="section" style="padding-top:36px;">
+    <div class="sec-label">02 — Color System</div>
+
+    <div class="swatch-family">
+      <span class="family-name">Base</span>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch-block" style="background:#F7F2E9;border:1px solid #D8D0BC;"></div><span class="swatch-hex">#F7F2E9</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#EDE5D0;border:1px solid #D0C8B4;"></div><span class="swatch-hex">#EDE5D0</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#F0EAD6;border:1px solid #D4CDB8;"></div><span class="swatch-hex">#F0EAD6</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#C8BEA8;"></div><span class="swatch-hex">#C8BEA8</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#4A4236;"></div><span class="swatch-hex">#4A4236</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#1C1810;"></div><span class="swatch-hex">#1C1810</span></div>
+      </div>
+    </div>
+
+    <div class="swatch-family">
+      <span class="family-name">Forest</span>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch-block" style="background:#1B4332;"></div><span class="swatch-hex">#1B4332</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#2D6A4F;"></div><span class="swatch-hex">#2D6A4F</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#386641;"></div><span class="swatch-hex">#386641</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#2E7D32;"></div><span class="swatch-hex">#2E7D32</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#355E3B;"></div><span class="swatch-hex">#355E3B</span></div>
+      </div>
+    </div>
+
+    <div class="swatch-family">
+      <span class="family-name">Terracotta</span>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch-block" style="background:#B5481E;"></div><span class="swatch-hex">#B5481E</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#C1561D;"></div><span class="swatch-hex">#C1561D</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#A8431F;"></div><span class="swatch-hex">#A8431F</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#9A3324;"></div><span class="swatch-hex">#9A3324</span></div>
+      </div>
+    </div>
+
+    <div class="swatch-family">
+      <span class="family-name">Indigo</span>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch-block" style="background:#1C2B4A;"></div><span class="swatch-hex">#1C2B4A</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#1B3A5C;"></div><span class="swatch-hex">#1B3A5C</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#24344D;"></div><span class="swatch-hex">#24344D</span></div>
+      </div>
+    </div>
+
+    <div class="swatch-family" style="margin-bottom:0;">
+      <span class="family-name">Sepia</span>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch-block" style="background:#5C4530;"></div><span class="swatch-hex">#5C4530</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#6B4423;"></div><span class="swatch-hex">#6B4423</span></div>
+        <div class="swatch"><div class="swatch-block" style="background:#4A3220;"></div><span class="swatch-hex">#4A3220</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="perf"></div>
+
+  <!-- ══════ COMPONENTS ══════════════════════════════ -->
+  <section class="section" style="padding-top:36px;">
+    <div class="sec-label">03 — Components</div>
+
+    <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.16em;color:var(--color-ink-faint);margin-bottom:12px;">Buttons — click to feel the stamp press</p>
+    <div class="btn-row">
+      <button class="btn btn-primary">Create Stamp</button>
+      <button class="btn btn-secondary">View Collection</button>
+      <button class="btn btn-ghost">Cancel</button>
+      <button class="btn btn-forest">Botanical</button>
+      <button class="btn btn-terra">Terracotta</button>
+      <button class="btn btn-indigo">Archive</button>
+      <button class="btn btn-disabled" disabled>Disabled</button>
+    </div>
+
+    <div class="badge-row">
+      <span class="badge bdg-forest">Botanical</span>
+      <span class="badge bdg-terra">Architecture</span>
+      <span class="badge bdg-indigo">Coastal</span>
+      <span class="badge bdg-sepia">Portraits</span>
+      <span class="badge bdg-default">24 stamps</span>
+      <span class="badge bdg-ink">● New</span>
+    </div>
+
+    <div class="input-wrap">
+      <label class="input-label-text" for="demo-input">Collection Name</label>
+      <input class="input-field" id="demo-input" type="text" placeholder="e.g. Kyoto, November">
+      <span class="input-hint-text">Give your collection a place or theme.</span>
+    </div>
+  </section>
+
+  <div class="perf"></div>
+
+  <!-- ══════ CARDS & MOTIFS ══════════════════════════ -->
+  <section class="section" style="padding-top:36px;">
+    <div class="sec-label">04 — Stamp Cards &amp; Motifs</div>
+
+    <div class="stamp-row">
+
+      <!-- Terracotta stamp -->
+      <div class="stamp-wrap">
+        <div class="stamp-paper">
+          <div class="stamp-image" style="color:var(--color-terra-1,#B5481E);">
+            <div class="stamp-hatch"></div>
+          </div>
+          <div class="stamp-footer">
+            <span class="stamp-series" style="color:var(--color-terra-1,#B5481E);">Botanical Archive · 01</span>
+            <span class="stamp-label-text" style="color:var(--color-terra-1,#B5481E);">Ginkgo</span>
+            <div class="stamp-bottom">
+              <span class="stamp-country" style="color:var(--color-terra-1,#B5481E);">Stampt · 2026</span>
+              <span class="stamp-denom" style="color:var(--color-terra-1,#B5481E);">28</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Forest stamp -->
+      <div class="stamp-wrap">
+        <div class="stamp-paper">
+          <div class="stamp-image" style="color:var(--color-forest-1,#1B4332);">
+            <div class="stamp-hatch"></div>
+          </div>
+          <div class="stamp-footer">
+            <span class="stamp-series" style="color:var(--color-forest-1,#1B4332);">Japan Collection · 04</span>
+            <span class="stamp-label-text" style="color:var(--color-forest-1,#1B4332);">Kyoto</span>
+            <div class="stamp-bottom">
+              <span class="stamp-country" style="color:var(--color-forest-1,#1B4332);">Stampt · XI·2025</span>
+              <span class="stamp-denom" style="color:var(--color-forest-1,#1B4332);">50</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indigo stamp -->
+      <div class="stamp-wrap">
+        <div class="stamp-paper">
+          <div class="stamp-image" style="color:var(--color-indigo-1,#1C2B4A);">
+            <div class="stamp-hatch"></div>
+          </div>
+          <div class="stamp-footer">
+            <span class="stamp-series" style="color:var(--color-indigo-1,#1C2B4A);">Coastal Series · 02</span>
+            <span class="stamp-label-text" style="color:var(--color-indigo-1,#1C2B4A);">Amalfi</span>
+            <div class="stamp-bottom">
+              <span class="stamp-country" style="color:var(--color-indigo-1,#1C2B4A);">Stampt · V·2026</span>
+              <span class="stamp-denom" style="color:var(--color-indigo-1,#1C2B4A);">35</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sepia stamp -->
+      <div class="stamp-wrap">
+        <div class="stamp-paper">
+          <div class="stamp-image" style="color:var(--color-sepia-1,#5C4530);">
+            <div class="stamp-hatch"></div>
+          </div>
+          <div class="stamp-footer">
+            <span class="stamp-series" style="color:var(--color-sepia-1,#5C4530);">Portraits · 08</span>
+            <span class="stamp-label-text" style="color:var(--color-sepia-1,#5C4530);">São Paulo</span>
+            <div class="stamp-bottom">
+              <span class="stamp-country" style="color:var(--color-sepia-1,#5C4530);">Stampt · 2026</span>
+              <span class="stamp-denom" style="color:var(--color-sepia-1,#5C4530);">12</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /stamp-row -->
+
+    <!-- Motifs -->
+    <div class="motifs-row">
+      <div class="motif-item">
+        <span class="motif-label">Perforated Edge</span>
+        <div class="perf-strip"></div>
+        <p style="font-size:11px; color:var(--color-ink-faint); max-width:220px; line-height:1.6;">CSS mask cutouts along top &amp; bottom — the page background shows through.</p>
+      </div>
+      <div class="motif-item">
+        <span class="motif-label">Postmark</span>
+        <div class="postmark">
+          <span class="postmark-city">Stampt</span>
+          <div class="postmark-lines"><span></span><span></span><span></span></div>
+          <span class="postmark-date">2026</span>
+        </div>
+      </div>
+      <div class="motif-item">
+        <span class="motif-label">Surface Tones</span>
+        <div class="surface-row">
+          <div class="surface-tile" style="background:#F7F2E9;"><span class="surface-tile-name">Page</span><span class="surface-tile-hex">#F7F2E9</span></div>
+          <div class="surface-tile" style="background:#EDE5D0;"><span class="surface-tile-name">Card</span><span class="surface-tile-hex">#EDE5D0</span></div>
+          <div class="surface-tile" style="background:#F0EAD6;"><span class="surface-tile-name">Stamp</span><span class="surface-tile-hex">#F0EAD6</span></div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+</body>
+</html>

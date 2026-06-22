@@ -1,0 +1,7 @@
+/* ─── Stampt Design System — Global CSS Entry Point ──────────────────────── */
+/* This file is the single link target for consumers.                         */
+/* Keep as @import only — no inline rules here.                               */
+
+@import './tokens/colors.css';
+@import './tokens/typography.css';
+@import './tokens/spacing.css';

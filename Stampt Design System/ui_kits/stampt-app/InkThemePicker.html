@@ -1,0 +1,783 @@
+<!-- @dsCard group="Stampt App" viewport="960x940" name="Ink & Theme Picker" subtitle="Post-frame ink family · Theme pack selection · Live preview" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Stampt — Ink &amp; Theme Picker</title>
+  <link rel="stylesheet" href="../../styles.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #DDD6CC;
+      width: max-content;
+      min-width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      gap: 56px;
+      padding: 52px 56px;
+      box-sizing: border-box;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 9999;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+
+    .frame-col {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 14px; flex: none;
+    }
+    .frame-label {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-size: 10px; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.20em;
+      color: rgba(28,24,16,0.40);
+    }
+    .phone-outer {
+      width: 393px; background: #18150F; border-radius: 54px; padding: 14px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.07),
+        inset 0 0 0 1px rgba(255,255,255,0.04),
+        0 48px 80px rgba(0,0,0,0.38),
+        0 20px 36px rgba(0,0,0,0.22);
+    }
+    .phone-screen {
+      width: 100%; height: 780px; border-radius: 42px;
+      overflow: hidden; background: #F7F2E9;
+      position: relative; display: flex; flex-direction: column;
+    }
+    .dynamic-island {
+      position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
+      width: 120px; height: 34px; background: #18150F; border-radius: 20px;
+      z-index: 30; pointer-events: none;
+    }
+    .home-bar {
+      position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%);
+      width: 134px; height: 5px;
+      background: rgba(28,24,16,0.18); border-radius: 3px;
+      z-index: 30; pointer-events: none;
+    }
+    /* Hide native scrollbar inside the phone frame */
+    .scroller { scrollbar-width: none; }
+    .scroller::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+
+/* ─── Design tokens ──────────────────────────────────────────────── */
+const T = {
+  base:        '#F7F2E9',
+  baseDeep:    '#EDE5D0',
+  baseStamp:   '#F0EAD6',
+  ink:         '#1C1810',
+  inkMuted:    '#4A4236',
+  inkFaint:    '#8C7E6E',
+  border:      '#C8BEA8',
+  borderFaint: '#E0D8C8',
+};
+
+/* ─── Ink families ───────────────────────────────────────────────── */
+/*
+  CSS filter chain for photo → single-ink engraving effect:
+  1. grayscale(1)         → strip all colour
+  2. sepia(1)             → warm it to ~35° hue baseline
+  3. contrast(1.25)       → push to engraving-style tonal contrast
+  4. hue-rotate(Xdeg)     → shift to the target ink hue
+  5. saturate(X)          → strengthen the colour
+  6. brightness(X)        → match the family's natural value
+
+  Hue targets (from sepia baseline ~35°):
+    terra   16°  → rotate 341°
+    forest  150° → rotate 115°
+    indigo  219° → rotate 184°
+    sepia   28°  → rotate 353° (near-baseline, keep warm brown)
+*/
+const INK_FAMILIES = [
+  {
+    id:     'terra',
+    label:  'Terracotta',
+    color:  '#B5481E',
+    shadow: 'rgba(181,72,30,0.52)',
+    filter: 'grayscale(1) sepia(1) contrast(1.25) hue-rotate(341deg) saturate(3.0) brightness(0.86)',
+  },
+  {
+    id:     'forest',
+    label:  'Forest',
+    color:  '#1B4332',
+    shadow: 'rgba(27,67,50,0.52)',
+    filter: 'grayscale(1) sepia(1) contrast(1.25) hue-rotate(115deg) saturate(2.6) brightness(0.60)',
+  },
+  {
+    id:     'indigo',
+    label:  'Indigo',
+    color:  '#1C2B4A',
+    shadow: 'rgba(28,43,74,0.52)',
+    filter: 'grayscale(1) sepia(1) contrast(1.25) hue-rotate(184deg) saturate(3.8) brightness(0.50)',
+  },
+  {
+    id:     'sepia',
+    label:  'Sepia',
+    color:  '#5C4530',
+    shadow: 'rgba(92,69,48,0.52)',
+    filter: 'grayscale(1) sepia(1) contrast(1.20) hue-rotate(353deg) saturate(0.85) brightness(0.70)',
+  },
+];
+
+/* ─── Theme packs ────────────────────────────────────────────────── */
+const THEME_PACKS = [
+  {
+    id:       'japanese',
+    name:     'Japanese Imperial Archive',
+    series:   'Imperial Series',
+    country:  'NIPPON',
+    desc:     'Meiji-era postal aesthetic · Imperial mon borders · Aged rice paper',
+    released: 'I · 2026',
+  },
+  {
+    id:       'passport',
+    name:     "Explorer's Passport",
+    series:   'Atlas Series',
+    country:  'TERRAE INC.',
+    desc:     'Colonial cartography · Nautical borders · Voyage journal',
+    released: 'III · 2026',
+  },
+];
+
+/* ─── Stamp perforation mask ─────────────────────────────────────── */
+function makeStampMask(r, gap) {
+  return [
+    `radial-gradient(circle at 50% 0,   transparent calc(${r}px - 0.5px), #000 ${r}px) calc(${gap}px / 2) 0    / ${gap}px ${r*2}px repeat-x`,
+    `radial-gradient(circle at 50% 100%,transparent calc(${r}px - 0.5px), #000 ${r}px) calc(${gap}px / 2) 100% / ${gap}px ${r*2}px repeat-x`,
+    `radial-gradient(circle at 0   50%, transparent calc(${r}px - 0.5px), #000 ${r}px) 0    calc(${gap}px / 2) / ${r*2}px ${gap}px repeat-y`,
+    `radial-gradient(circle at 100% 50%,transparent calc(${r}px - 0.5px), #000 ${r}px) 100% calc(${gap}px / 2) / ${r*2}px ${gap}px repeat-y`,
+    `linear-gradient(#000,#000) ${r}px ${r}px / calc(100% - ${r*2}px) calc(100% - ${r*2}px) no-repeat`,
+  ].join(', ');
+}
+
+const PREVIEW_MASK = makeStampMask(5, 15);
+
+/* ─── Icons ──────────────────────────────────────────────────────── */
+function IconBack() {
+  return (
+    <svg width="10" height="17" viewBox="0 0 10 17" fill="none">
+      <path d="M8.5 1.5L2 8.5l6.5 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+}
+
+/* ─── Status bar — light skin ────────────────────────────────────── */
+function StatusBarLight() {
+  return (
+    <div style={{ height: 50, flexShrink: 0, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', padding: '0 28px 8px' }}>
+      <span style={{ fontFamily: 'DM Sans, sans-serif', fontSize: 14, fontWeight: 600, color: T.ink, letterSpacing: '-0.01em' }}>9:41</span>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        {/* Signal */}
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="none">
+          <rect x="0"    y="6"   width="3" height="6"    rx=".8" fill={T.ink} opacity=".30"/>
+          <rect x="4.5"  y="4"   width="3" height="8"    rx=".8" fill={T.ink} opacity=".30"/>
+          <rect x="9"    y="1.5" width="3" height="10.5" rx=".8" fill={T.ink} opacity=".55"/>
+          <rect x="13.5" y="0"   width="3" height="12"   rx=".8" fill={T.ink}/>
+        </svg>
+        {/* WiFi */}
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
+          <path d="M8 9.5a1 1 0 110 2 1 1 0 010-2z" fill={T.ink}/>
+          <path d="M5.1 7A4.1 4.1 0 0110.9 7" stroke={T.ink} strokeWidth="1.3" strokeLinecap="round"/>
+          <path d="M2.3 4.2A8.2 8.2 0 0113.7 4.2" stroke={T.ink} strokeWidth="1.3" strokeLinecap="round" opacity=".38"/>
+        </svg>
+        {/* Battery */}
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+          <rect x=".6" y=".6" width="20.8" height="10.8" rx="2.4" stroke={T.ink} strokeOpacity=".35" strokeWidth="1.2"/>
+          <rect x="22" y="4"  width="2.5"  height="4"    rx="1.2" fill={T.ink} opacity=".28"/>
+          <rect x="2"  y="2"  width="14"   height="8"    rx="1.5" fill={T.ink}/>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Ink preview stamp ──────────────────────────────────────────── */
+function InkPreviewStamp({ family, theme }) {
+  const W     = 170;
+  const imgH  = Math.round((W - 22) * 5 / 4);  /* 4∶5 inner-width ratio */
+  const ink   = family.color;
+  const seriesLabel = theme ? theme.series : '— · —';
+  const countryLabel = theme ? theme.country.split(' ')[0] : 'STAMPT';
+
+  return (
+    <div style={{
+      filter: `drop-shadow(2px 5px 16px ${family.shadow})`,
+      transition: 'filter 320ms ease',
+    }}>
+      <div style={{
+        width: W,
+        background: T.baseStamp,
+        padding: '11px 11px 13px',
+        WebkitMask: PREVIEW_MASK,
+        mask: PREVIEW_MASK,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 0,
+      }}>
+
+        {/* Photo area — CSS filter simulates single-ink engraving */}
+        <div style={{ width: '100%', height: imgH, overflow: 'hidden', background: T.baseStamp }}>
+          <img
+            src="../../uploads/IMG_7748.jpg"
+            alt="stamp preview"
+            draggable="false"
+            style={{
+              width: '100%', height: '100%',
+              objectFit: 'cover', objectPosition: '72% center',
+              display: 'block', userSelect: 'none',
+              filter: family.filter,
+              transition: 'filter 320ms cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+            }}
+          />
+        </div>
+
+        {/* Stamp footer */}
+        <div style={{
+          borderTop: `1px solid ${ink}40`,
+          paddingTop: 7, marginTop: 8,
+          display: 'flex', flexDirection: 'column', gap: 2,
+          transition: 'border-color 320ms ease',
+        }}>
+          <span style={{
+            fontFamily: 'DM Sans, sans-serif',
+            fontSize: 7.5, fontWeight: 500,
+            textTransform: 'uppercase', letterSpacing: '0.22em',
+            color: ink, opacity: 0.60,
+            transition: 'color 320ms ease',
+          }}>{seriesLabel}</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 3 }}>
+            <div>
+              <div style={{
+                fontFamily: "'Novela Display', 'Palatino Linotype', Georgia, serif",
+                fontSize: 15, fontStyle: 'italic',
+                color: ink, letterSpacing: '-0.01em', lineHeight: 1.15,
+                transition: 'color 320ms ease',
+              }}>Preview</div>
+              <span style={{
+                fontFamily: 'DM Mono, monospace',
+                fontSize: 7, color: ink, opacity: 0.48,
+                letterSpacing: '0.20em', textTransform: 'uppercase',
+                transition: 'color 320ms ease',
+              }}>{countryLabel} · 2026</span>
+            </div>
+            <span style={{
+              fontFamily: 'DM Mono, monospace',
+              fontSize: 17, fontWeight: 500,
+              color: ink, opacity: 0.72,
+              letterSpacing: '-0.02em',
+              transition: 'color 320ms ease',
+            }}>1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Ink swatch button ──────────────────────────────────────────── */
+function InkSwatch({ family, selected, onTap }) {
+  const [pressed, setPressed] = React.useState(false);
+  return (
+    <button
+      onPointerDown={() => setPressed(true)}
+      onPointerUp={() => { setPressed(false); onTap(); }}
+      onPointerLeave={() => setPressed(false)}
+      style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7,
+        background: 'none', border: 'none', cursor: 'pointer', padding: 0,
+        WebkitTapHighlightColor: 'transparent',
+        transform: pressed ? 'scale(0.91)' : selected ? 'translateY(-2px)' : 'scale(1)',
+        transition: 'transform 100ms ease',
+      }}
+    >
+      {/* Ink pad swatch */}
+      <div style={{
+        width: 64, height: 54,
+        background: family.color,
+        borderRadius: 2,
+        outline: selected ? `2.5px solid ${family.color}` : '2.5px solid transparent',
+        outlineOffset: selected ? 3 : 0,
+        boxShadow: selected
+          ? `0 4px 0 ${family.shadow}, 0 6px 18px ${family.shadow.replace('0.52', '0.20')}`
+          : '0 2px 6px rgba(28,24,16,0.16)',
+        transition: 'outline 180ms ease, outline-offset 180ms ease, box-shadow 200ms ease',
+        position: 'relative', overflow: 'hidden',
+        flexShrink: 0,
+      }}>
+        {/* Subtle texture */}
+        <div style={{
+          position: 'absolute', inset: 0,
+          background: 'linear-gradient(160deg, rgba(255,255,255,0.12) 0%, transparent 55%)',
+          pointerEvents: 'none',
+        }}/>
+        {/* Check mark when selected */}
+        {selected && (
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width="20" height="15" viewBox="0 0 20 15" fill="none">
+              <polyline points="1.5 7.5 7.5 13.5 18.5 1.5" stroke="rgba(247,242,233,0.88)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </div>
+        )}
+      </div>
+      {/* Label */}
+      <span style={{
+        fontFamily: 'DM Sans, sans-serif',
+        fontSize: 8.5, fontWeight: selected ? 500 : 400,
+        textTransform: 'uppercase', letterSpacing: '0.14em',
+        color: selected ? family.color : T.inkFaint,
+        transition: 'color 200ms ease',
+        whiteSpace: 'nowrap',
+      }}>
+        {family.id === 'terra' ? 'Terra.' : family.label}
+      </span>
+    </button>
+  );
+}
+
+/* ─── Frame thumbnail SVGs ───────────────────────────────────────── */
+/* Japanese Imperial Archive — mon corners, double border, edge dots  */
+function JapaneseFrameSVG({ color, w = 66, h = 84 }) {
+  const m  = 9;   /* margin from edge */
+  const iw = w - m * 2;
+  const ih = h - m * 2;
+
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ display: 'block', flexShrink: 0 }}>
+      {/* Photo area tint */}
+      <rect x={m+4} y={m+4} width={iw-8} height={ih-8} fill={color} opacity="0.07"/>
+
+      {/* Outer border */}
+      <rect x={m} y={m} width={iw} height={ih} fill="none" stroke={color} strokeWidth="1" opacity="0.70"/>
+      {/* Inner fine rule */}
+      <rect x={m+3.5} y={m+3.5} width={iw-7} height={ih-7} fill="none" stroke={color} strokeWidth="0.5" opacity="0.38"/>
+
+      {/* Horizontal label band */}
+      <line x1={m+4} y1={m+13} x2={w-m-4} y2={m+13} stroke={color} strokeWidth="0.5" opacity="0.38"/>
+
+      {/* Corner mon circles — outer */}
+      <circle cx={m}   cy={m}   r="5.5" fill={color} opacity="0.88"/>
+      <circle cx={w-m} cy={m}   r="5.5" fill={color} opacity="0.88"/>
+      <circle cx={m}   cy={h-m} r="5.5" fill={color} opacity="0.88"/>
+      <circle cx={w-m} cy={h-m} r="5.5" fill={color} opacity="0.88"/>
+      {/* Corner mon circles — inner cutout (paper colour) */}
+      <circle cx={m}   cy={m}   r="2.5" fill="#F0EAD6" opacity="0.95"/>
+      <circle cx={w-m} cy={m}   r="2.5" fill="#F0EAD6" opacity="0.95"/>
+      <circle cx={m}   cy={h-m} r="2.5" fill="#F0EAD6" opacity="0.95"/>
+      <circle cx={w-m} cy={h-m} r="2.5" fill="#F0EAD6" opacity="0.95"/>
+
+      {/* Edge mid-dots — top & bottom */}
+      {[0.3, 0.5, 0.7].map((t, i) => (
+        <React.Fragment key={i}>
+          <circle cx={m + iw * t} cy={m}   r={t === 0.5 ? 2.2 : 1.6} fill={color} opacity={t === 0.5 ? "0.72" : "0.44"}/>
+          <circle cx={m + iw * t} cy={h-m} r={t === 0.5 ? 2.2 : 1.6} fill={color} opacity={t === 0.5 ? "0.72" : "0.44"}/>
+        </React.Fragment>
+      ))}
+      {/* Edge mid-dots — left & right */}
+      {[0.35, 0.5, 0.65].map((t, i) => (
+        <React.Fragment key={i}>
+          <circle cx={m}   cy={m + ih * t} r={t === 0.5 ? 2.2 : 1.6} fill={color} opacity={t === 0.5 ? "0.72" : "0.44"}/>
+          <circle cx={w-m} cy={m + ih * t} r={t === 0.5 ? 2.2 : 1.6} fill={color} opacity={t === 0.5 ? "0.72" : "0.44"}/>
+        </React.Fragment>
+      ))}
+    </svg>
+  );
+}
+
+/* Explorer's Passport — corner brackets, cartographic grid, compass  */
+function PassportFrameSVG({ color, w = 66, h = 84 }) {
+  const m  = 8;
+  const tk = 8;   /* tick / bracket arm length */
+  const iw = w - m * 2;
+  const ih = h - m * 2;
+  const cx = w / 2;
+  const cy = h / 2;
+
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ display: 'block', flexShrink: 0 }}>
+      {/* Photo area tint */}
+      <rect x={m+4} y={m+4} width={iw-8} height={ih-8} fill={color} opacity="0.07"/>
+
+      {/* Outer frame */}
+      <rect x={m} y={m} width={iw} height={ih} fill="none" stroke={color} strokeWidth="1" opacity="0.62"/>
+
+      {/* Corner L-brackets */}
+      {/* TL */ }
+      <line x1={m}    y1={m}    x2={m+tk} y2={m}    stroke={color} strokeWidth="2.2" strokeLinecap="round" opacity="0.88"/>
+      <line x1={m}    y1={m}    x2={m}    y2={m+tk} stroke={color} strokeWidth="2.2" strokeLinecap="round" opacity="0.88"/>
+      {/* TR */}
+      <line x1={w-m}  y1={m}    x2={w-m-tk} y2={m}  stroke={color} strokeWidth="2.2" strokeLinecap="round" opacity="0.88"/>
+      <line x1={w-m}  y1={m}    x2={w-m}  y2={m+tk} stroke={color} strokeWidth="2.2" strokeLinecap="round" opacity="0.88"/>
+      {/* BL */}
+      <line x1={m}    y1={h-m}  x2={m+tk} y2={h-m}  stroke={color} strokeWidth="2.2" strokeLinecap="round" opacity="0.88"/>
+      <line x1={m}    y1={h-m}  x2={m}    y2={h-m-tk} stroke={color} strokeWidth="2.2" strokeLinecap="round" opacity="0.88"/>
+      {/* BR */}
+      <line x1={w-m}  y1={h-m}  x2={w-m-tk} y2={h-m} stroke={color} strokeWidth="2.2" strokeLinecap="round" opacity="0.88"/>
+      <line x1={w-m}  y1={h-m}  x2={w-m}  y2={h-m-tk} stroke={color} strokeWidth="2.2" strokeLinecap="round" opacity="0.88"/>
+
+      {/* Latitude lines */}
+      <line x1={m} y1={m + ih * 0.33} x2={w-m} y2={m + ih * 0.33} stroke={color} strokeWidth="0.4" strokeDasharray="2.5 3" opacity="0.32"/>
+      <line x1={m} y1={cy}           x2={w-m} y2={cy}              stroke={color} strokeWidth="0.5" opacity="0.28"/>
+      <line x1={m} y1={m + ih * 0.67} x2={w-m} y2={m + ih * 0.67} stroke={color} strokeWidth="0.4" strokeDasharray="2.5 3" opacity="0.32"/>
+
+      {/* Meridian */}
+      <line x1={cx} y1={m} x2={cx} y2={h-m} stroke={color} strokeWidth="0.4" opacity="0.22"/>
+
+      {/* Compass rose */}
+      <circle cx={cx} cy={cy} r="6" fill="none" stroke={color} strokeWidth="0.7" opacity="0.48"/>
+      <line x1={cx} y1={cy-9.5} x2={cx} y2={cy+9.5} stroke={color} strokeWidth="0.7" opacity="0.48"/>
+      <line x1={cx-9.5} y1={cy} x2={cx+9.5} y2={cy} stroke={color} strokeWidth="0.7" opacity="0.48"/>
+      {/* North pointer */}
+      <polygon points={`${cx},${cy-9.5} ${cx-2.5},${cy-4} ${cx+2.5},${cy-4}`} fill={color} opacity="0.72"/>
+    </svg>
+  );
+}
+
+/* ─── Theme pack card ────────────────────────────────────────────── */
+function ThemeCard({ theme, inkFamily, selected, onTap }) {
+  const [pressed, setPressed] = React.useState(false);
+  const ink = inkFamily.color;
+  const ThumbSVG = theme.id === 'japanese' ? JapaneseFrameSVG : PassportFrameSVG;
+
+  return (
+    <div
+      role="button"
+      onPointerDown={() => setPressed(true)}
+      onPointerUp={() => { setPressed(false); onTap(); }}
+      onPointerLeave={() => setPressed(false)}
+      style={{
+        display: 'flex', gap: 14, alignItems: 'stretch',
+        padding: '13px 13px 13px 14px',
+        background: selected ? `${ink}0D` : T.baseDeep,
+        border: selected ? `1.5px solid ${ink}60` : `1.5px solid ${T.border}`,
+        borderRadius: 2,
+        cursor: 'pointer',
+        transition: 'background 200ms ease, border-color 200ms ease',
+        transform: pressed ? 'scale(0.987)' : 'scale(1)',
+        WebkitTapHighlightColor: 'transparent',
+        userSelect: 'none',
+      }}
+    >
+      {/* Frame thumbnail */}
+      <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>
+        <ThumbSVG color={ink} w={66} h={84}/>
+      </div>
+
+      {/* Text content */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 0, paddingTop: 2, minWidth: 0 }}>
+        <span style={{
+          fontFamily: 'DM Sans, sans-serif',
+          fontSize: 8.5, fontWeight: 500,
+          textTransform: 'uppercase', letterSpacing: '0.22em',
+          color: T.inkFaint,
+        }}>{theme.series}</span>
+
+        <span style={{
+          fontFamily: "'Novela Display', 'Palatino Linotype', Georgia, serif",
+          fontSize: 16, lineHeight: 1.18,
+          color: T.ink, letterSpacing: '-0.01em',
+          marginTop: 4, display: 'block',
+          textWrap: 'pretty',
+        }}>{theme.name}</span>
+
+        <span style={{
+          fontFamily: 'DM Sans, sans-serif',
+          fontSize: 10.5, lineHeight: 1.50,
+          color: T.inkFaint, marginTop: 6, display: 'block',
+        }}>{theme.desc}</span>
+
+        <div style={{
+          marginTop: 'auto', paddingTop: 10,
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        }}>
+          <span style={{
+            fontFamily: 'DM Mono, monospace',
+            fontSize: 7.5, color: T.inkFaint, opacity: 0.75,
+            letterSpacing: '0.14em', textTransform: 'uppercase',
+          }}>{theme.country}</span>
+          <span style={{
+            fontFamily: 'DM Mono, monospace',
+            fontSize: 7.5, color: T.inkFaint, opacity: 0.50,
+          }}>{theme.released}</span>
+        </div>
+      </div>
+
+      {/* Selection indicator */}
+      <div style={{ flexShrink: 0, alignSelf: 'flex-start', paddingTop: 1 }}>
+        {selected ? (
+          <div style={{
+            width: 20, height: 20, borderRadius: '50%',
+            background: ink,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            transition: 'background 200ms ease',
+          }}>
+            <svg width="11" height="9" viewBox="0 0 11 9" fill="none">
+              <polyline points="1 4.5 4.5 8 10 1" stroke="rgba(247,242,233,0.95)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </div>
+        ) : (
+          <div style={{
+            width: 20, height: 20, borderRadius: '50%',
+            border: `1.5px solid ${T.border}`,
+          }}/>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Light perforation divider ──────────────────────────────────── */
+function LightPerfDivider() {
+  const edgeStyle = (which) => ({
+    position: 'absolute', [which]: -5, left: 0, right: 0, height: 10,
+    backgroundImage: `radial-gradient(circle at 50% 50%, ${T.base} 4px, transparent 4.5px)`,
+    backgroundSize: '16px 10px', backgroundPosition: '8px 50%', backgroundRepeat: 'repeat-x',
+  });
+  return (
+    <div style={{ position: 'relative', height: 14, background: T.baseDeep, flexShrink: 0 }}>
+      <div style={edgeStyle('top')}/>
+      <div style={edgeStyle('bottom')}/>
+    </div>
+  );
+}
+
+/* ─── Section label with rule ─────────────────────────────────────── */
+function SectionLabel({ children }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <span style={{
+        fontFamily: 'DM Sans, sans-serif',
+        fontSize: 9.5, fontWeight: 500,
+        textTransform: 'uppercase', letterSpacing: '0.24em',
+        color: T.inkFaint, whiteSpace: 'nowrap',
+      }}>{children}</span>
+      <div style={{ flex: 1, height: 1, background: T.borderFaint }}/>
+    </div>
+  );
+}
+
+/* ─── Main picker screen ─────────────────────────────────────────── */
+function InkPickerScreen({ defaultInk = 'terra', defaultTheme = null }) {
+  const [inkId,      setInkId]      = React.useState(defaultInk);
+  const [themeId,    setThemeId]    = React.useState(defaultTheme);
+  const [btnPressed, setBtnPressed] = React.useState(false);
+
+  const family    = INK_FAMILIES.find(f => f.id === inkId);
+  const theme     = THEME_PACKS.find(t => t.id === themeId) || null;
+  const canCreate = !!themeId;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: T.base, position: 'relative' }}>
+      <StatusBarLight/>
+
+      {/* Nav bar */}
+      <div style={{
+        height: 44, flexShrink: 0,
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '0 20px',
+        borderBottom: `1px solid ${T.borderFaint}`,
+      }}>
+        <button style={{
+          width: 36, height: 36, border: 'none', borderRadius: '50%',
+          background: 'rgba(28,24,16,0.06)', color: T.inkMuted,
+          cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          <IconBack/>
+        </button>
+        <span style={{
+          fontFamily: 'DM Sans, sans-serif', fontSize: 11, fontWeight: 500,
+          textTransform: 'uppercase', letterSpacing: '0.22em', color: T.inkFaint,
+        }}>Ink &amp; Theme</span>
+        <button style={{
+          background: 'none', border: 'none', cursor: 'pointer',
+          fontFamily: 'DM Sans, sans-serif', fontSize: 13, fontWeight: 400,
+          color: T.inkFaint, letterSpacing: '0.01em', padding: '4px 0',
+        }}>Skip</button>
+      </div>
+
+      {/* ── Scrollable area ─────────────────────────────────────── */}
+      <div className="scroller" style={{ flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
+
+        {/* Stamp preview hero */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '24px 24px 16px' }}>
+          <InkPreviewStamp family={family} theme={theme}/>
+          {/* Ink name indicator */}
+          <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 7 }}>
+            <div style={{
+              width: 7, height: 7, borderRadius: '50%',
+              background: family.color,
+              transition: 'background 320ms ease',
+            }}/>
+            <span style={{
+              fontFamily: 'DM Sans, sans-serif',
+              fontSize: 10, fontWeight: 500,
+              textTransform: 'uppercase', letterSpacing: '0.22em',
+              color: family.color,
+              transition: 'color 320ms ease',
+            }}>{family.label} Ink</span>
+          </div>
+        </div>
+
+        {/* Ink family section */}
+        <div style={{ padding: '0 24px 22px' }}>
+          <SectionLabel>Ink Family</SectionLabel>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14 }}>
+            {INK_FAMILIES.map(f => (
+              <InkSwatch
+                key={f.id}
+                family={f}
+                selected={f.id === inkId}
+                onTap={() => setInkId(f.id)}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Perf divider */}
+        <LightPerfDivider/>
+
+        {/* Theme pack section */}
+        <div style={{ padding: '20px 24px 10px' }}>
+          <SectionLabel>Theme Pack</SectionLabel>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
+
+            {THEME_PACKS.map(t => (
+              <ThemeCard
+                key={t.id}
+                theme={t}
+                inkFamily={family}
+                selected={t.id === themeId}
+                onTap={() => setThemeId(prev => prev === t.id ? null : t.id)}
+              />
+            ))}
+
+            {/* "More arriving" placeholder slot */}
+            <div style={{
+              display: 'flex', gap: 14, alignItems: 'center',
+              padding: '12px 13px',
+              border: `1.5px dashed ${T.border}`,
+              borderRadius: 2, opacity: 0.55,
+            }}>
+              <div style={{
+                width: 66, height: 84, flexShrink: 0,
+                border: `1.5px dashed ${T.border}`, borderRadius: 1,
+                background: T.baseDeep,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}>
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                  <line x1="11" y1="3" x2="11" y2="19" stroke={T.inkFaint} strokeWidth="1.6" strokeLinecap="round"/>
+                  <line x1="3"  y1="11" x2="19" y2="11" stroke={T.inkFaint} strokeWidth="1.6" strokeLinecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <span style={{
+                  display: 'block',
+                  fontFamily: 'DM Sans, sans-serif',
+                  fontSize: 9, fontWeight: 500,
+                  textTransform: 'uppercase', letterSpacing: '0.20em',
+                  color: T.inkFaint,
+                }}>More Packs</span>
+                <span style={{
+                  display: 'block',
+                  fontFamily: "'Novela Display', 'Palatino Linotype', Georgia, serif",
+                  fontSize: 14, color: T.inkMuted,
+                  marginTop: 5, lineHeight: 1.30,
+                }}>New series arriving soon</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        {/* Bottom padding */}
+        <div style={{ height: 14 }}/>
+      </div>
+
+      {/* Scroll-fade gradient just above CTA */}
+      <div style={{
+        position: 'absolute', bottom: 102, left: 0, right: 0, height: 40,
+        background: `linear-gradient(to top, ${T.base} 0%, transparent 100%)`,
+        pointerEvents: 'none', zIndex: 5,
+      }}/>
+
+      {/* ── Fixed CTA ──────────────────────────────────────────── */}
+      <div style={{
+        flexShrink: 0, padding: '12px 24px 38px',
+        background: T.base,
+        borderTop: `1px solid ${T.borderFaint}`,
+        position: 'relative', zIndex: 10,
+      }}>
+        <button
+          onPointerDown={() => canCreate && setBtnPressed(true)}
+          onPointerUp={() => setBtnPressed(false)}
+          onPointerLeave={() => setBtnPressed(false)}
+          style={{
+            width: '100%', height: 54, border: 'none', borderRadius: 2,
+            background: canCreate ? family.color : T.border,
+            color: canCreate ? T.base : T.inkFaint,
+            fontFamily: 'DM Sans, sans-serif', fontSize: 13, fontWeight: 500,
+            textTransform: 'uppercase', letterSpacing: '0.12em',
+            cursor: canCreate ? 'pointer' : 'default',
+            boxShadow: canCreate && !btnPressed ? `0 3px 0 ${family.shadow}` : 'none',
+            transform: btnPressed && canCreate ? 'translateY(3px)' : 'translateY(0)',
+            transition: 'transform 80ms ease, box-shadow 80ms ease, background 280ms ease, color 280ms ease',
+          }}
+        >
+          {canCreate ? 'Create Stamp' : 'Choose a Theme Pack'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Phone frame wrapper ────────────────────────────────────────── */
+function PhoneFrame({ label, children }) {
+  return (
+    <div className="frame-col">
+      <div className="frame-label">{label}</div>
+      <div className="phone-outer">
+        <div className="phone-screen">
+          <div className="dynamic-island"/>
+          {children}
+          <div className="home-bar"/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── App ────────────────────────────────────────────────────────── */
+function App() {
+  return (
+    <div style={{ display: 'flex', gap: 56, alignItems: 'flex-start' }}>
+      <PhoneFrame label="03 — Ink Selection">
+        <InkPickerScreen defaultInk="terra" defaultTheme={null}/>
+      </PhoneFrame>
+      <PhoneFrame label="04 — Ready to Create">
+        <InkPickerScreen defaultInk="indigo" defaultTheme="japanese"/>
+      </PhoneFrame>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
