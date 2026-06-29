@@ -27,9 +27,9 @@ function StampThumbCard({ stamp }: { stamp: any }) {
         transition: "transform 80ms var(--ease-stamp)",
       }}
     >
-      <div style={{ width: "100%", aspectRatio: "4/5", position: "relative", overflow: "hidden" }}>
+      <div style={{ width: "100%", aspectRatio: "2/3", position: "relative", overflow: "hidden", background: T.baseDeep }}>
         {stamp.finalImageUrl ? (
-          <img src={stamp.finalImageUrl} alt={stamp.subject} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          <img src={stamp.finalImageUrl} alt={stamp.subject} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
         ) : (
           <div style={{
             position: "absolute", inset: 0,
