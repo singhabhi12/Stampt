@@ -1,11 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { T, inkById, themeById } from "@/lib/stamp";
 import PerfDivider from "@/components/PerfDivider";
 import BottomNav from "@/components/BottomNav";
-import { IconBack, IconDownload, IconShareNav } from "@/components/Icons";
+import { IconBack, IconDownload, IconShareNav, IconCheck } from "@/components/Icons";
+
+function Spinner({ size = 16, color = "currentColor" }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" style={{ animation: "spin 0.8s linear infinite" }}>
+      <circle cx="8" cy="8" r="6" fill="none" stroke={`${color}33`} strokeWidth="2" />
+      <path d="M8 2a6 6 0 014.24 1.76" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 function MetaRow({ label, value }: { label: string; value: string }) {
   return (
@@ -21,13 +31,66 @@ export default function StampDetailClient({ stamp, collectionId }: { stamp: any;
   const family = inkById(stamp.inkId);
   const theme = themeById(stamp.themeId);
   const ink = family.color;
+  const [downloading, setDownloading] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [shareResult, setShareResult] = useState<"copied" | null>(null);
 
-  const handleDownload = () => {
-    if (!stamp.finalImageUrl) return;
-    const a = document.createElement("a");
-    a.href = stamp.finalImageUrl;
-    a.download = `stampt-${stamp.subject || "stamp"}.png`;
-    a.click();
+  const handleDownload = async () => {
+    if (!stamp.finalImageUrl || downloading) return;
+    setDownloading(true);
+    try {
+      const res = await fetch(stamp.finalImageUrl);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `stampt-${stamp.subject || "stamp"}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      const a = document.createElement("a");
+      a.href = stamp.finalImageUrl;
+      a.download = `stampt-${stamp.subject || "stamp"}.png`;
+      a.click();
+    }
+    setDownloading(false);
+  };
+
+  const handleShare = async () => {
+    if (!stamp.finalImageUrl || sharing) return;
+    setSharing(true);
+    try {
+      const res = await fetch(stamp.finalImageUrl);
+      const blob = await res.blob();
+      const file = new File([blob], `stampt-${stamp.subject || "stamp"}.png`, { type: "image/png" });
+
+      if (typeof navigator !== "undefined" && navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          title: `Stampt — ${stamp.subject || "Stamp"}`,
+          text: stamp.subject ? `Check out my stamp: ${stamp.subject}` : "Check out my stamp!",
+          files: [file],
+        });
+      } else if (typeof navigator !== "undefined" && navigator.share) {
+        await navigator.share({
+          title: `Stampt — ${stamp.subject || "Stamp"}`,
+          text: stamp.subject ? `Check out my stamp: ${stamp.subject}` : "Check out my stamp!",
+          url: window.location.href,
+        });
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        setShareResult("copied");
+        setTimeout(() => setShareResult(null), 2000);
+      }
+    } catch (err: any) {
+      if (err?.name !== "AbortError") {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          setShareResult("copied");
+          setTimeout(() => setShareResult(null), 2000);
+        } catch {}
+      }
+    }
+    setSharing(false);
   };
 
   const stampImage = stamp.finalImageUrl ? (
@@ -53,19 +116,25 @@ export default function StampDetailClient({ stamp, collectionId }: { stamp: any;
 
   const actions = (
     <div style={{ display: "flex", gap: 12, marginTop: 20 }}>
-      <button onClick={handleDownload} style={{
+      <button onClick={handleDownload} disabled={downloading} style={{
         flex: 1, height: 46, border: `1.5px solid ${T.border}`, borderRadius: 2, background: "transparent",
-        color: T.inkMuted, fontFamily: "var(--font-body)", fontSize: 12, cursor: "pointer",
-        display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+        color: T.inkMuted, fontFamily: "var(--font-body)", fontSize: 12, cursor: downloading ? "default" : "pointer",
+        display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: downloading ? 0.6 : 1,
+        transition: "opacity 150ms",
       }}>
-        <IconDownload /> Download
+        {downloading ? <Spinner size={14} color={T.inkMuted} /> : <IconDownload />}
+        {downloading ? "Saving…" : "Download"}
       </button>
-      <button style={{
-        flex: 1, height: 46, border: `1.5px solid ${T.border}`, borderRadius: 2, background: "transparent",
-        color: T.inkMuted, fontFamily: "var(--font-body)", fontSize: 12, cursor: "pointer",
-        display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+      <button onClick={handleShare} disabled={sharing} style={{
+        flex: 1, height: 46, border: `1.5px solid ${shareResult === "copied" ? ink : T.border}`, borderRadius: 2,
+        background: shareResult === "copied" ? `${ink}12` : "transparent",
+        color: shareResult === "copied" ? ink : T.inkMuted,
+        fontFamily: "var(--font-body)", fontSize: 12, cursor: sharing ? "default" : "pointer",
+        display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: sharing ? 0.6 : 1,
+        transition: "opacity 150ms, border-color 200ms, background 200ms, color 200ms",
       }}>
-        <IconShareNav /> Share
+        {sharing ? <Spinner size={14} color={T.inkMuted} /> : shareResult === "copied" ? <IconCheck /> : <IconShareNav />}
+        {sharing ? "Sharing…" : shareResult === "copied" ? "Link Copied!" : "Share"}
       </button>
     </div>
   );

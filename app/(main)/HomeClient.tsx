@@ -54,7 +54,7 @@ function CollectionCard({ collection, desktop }: { collection: any; desktop?: bo
                 marginTop: i % 2 === 1 ? 8 : 0,
               }}>
                 {s.finalImageUrl ? (
-                  <img src={s.finalImageUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                  <img src={s.finalImageUrl} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                 ) : (
                   <div style={{ position: "absolute", inset: 0, backgroundImage: `repeating-linear-gradient(${45 + i * 30}deg,${sInk} 0,${sInk} .5px,transparent 0,transparent 8px)`, opacity: 0.18 }} />
                 )}
@@ -81,6 +81,8 @@ function CollectionCard({ collection, desktop }: { collection: any; desktop?: bo
     );
   }
 
+  const coverStamp = (collection.stamps || []).find((s: any) => s.finalImageUrl);
+
   return (
     <Link
       href={`/collection/${collection.id}`}
@@ -88,7 +90,13 @@ function CollectionCard({ collection, desktop }: { collection: any; desktop?: bo
       style={{ background: fam.color + "17", borderRadius: 3, overflow: "hidden", cursor: "pointer", transform: pressed ? "scale(0.964)" : "scale(1)", transition: "transform 80ms var(--ease-stamp)", userSelect: "none", textDecoration: "none", color: "inherit", display: "block" }}
     >
       <div style={{ padding: "12px 12px 4px", display: "flex", justifyContent: "center" }}>
-        <MiniStamp inkId={collection.inkId} series={collection.series || "Archive"} denom={collection.stamps?.[0]?.denom || "1"} date={new Date(collection.createdAt).getFullYear().toString()} />
+        {coverStamp ? (
+          <div style={{ width: 136, borderRadius: 2, overflow: "hidden", boxShadow: "var(--shadow-sm)" }}>
+            <img src={coverStamp.finalImageUrl} alt={coverStamp.subject || ""} style={{ width: "100%", display: "block" }} loading="lazy" />
+          </div>
+        ) : (
+          <MiniStamp inkId={collection.inkId} series={collection.series || "Archive"} denom={collection.stamps?.[0]?.denom || "1"} date={new Date(collection.createdAt).getFullYear().toString()} />
+        )}
       </div>
       <div style={{ padding: "9px 12px 11px" }}>
         <div style={{ fontFamily: "var(--font-display)", fontSize: 15, lineHeight: 1.25, letterSpacing: "-0.01em", color: T.ink, marginBottom: 6 }}>{collection.title}</div>
@@ -160,7 +168,13 @@ function NewCollectionDialog({ open, onClose }: { open: boolean; onClose: () => 
           style={{ display: "block", width: "100%", marginTop: 8, marginBottom: 20, padding: "10px 0", background: "none", border: "none", borderBottom: `1.5px solid ${T.border}`, fontFamily: "var(--font-display)", fontSize: 18, fontStyle: "italic", color: T.ink, borderRadius: 0 }}
         />
         <button onClick={handleCreate} disabled={!title.trim() || creating}
-          style={{ width: "100%", height: 48, border: "none", borderRadius: 2, background: title.trim() ? "#B5481E" : T.border, color: title.trim() ? T.base : T.inkFaint, fontFamily: "var(--font-body)", fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.12em", cursor: title.trim() ? "pointer" : "default", boxShadow: title.trim() ? "0 3px 0 rgba(181,72,30,0.48)" : "none" }}>
+          style={{ width: "100%", height: 48, border: "none", borderRadius: 2, background: title.trim() ? "#B5481E" : T.border, color: title.trim() ? T.base : T.inkFaint, fontFamily: "var(--font-body)", fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.12em", cursor: title.trim() && !creating ? "pointer" : "default", boxShadow: title.trim() && !creating ? "0 3px 0 rgba(181,72,30,0.48)" : "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, opacity: creating ? 0.85 : 1, transition: "opacity 150ms" }}>
+          {creating && (
+            <svg width="14" height="14" viewBox="0 0 16 16" style={{ animation: "spin 0.8s linear infinite" }}>
+              <circle cx="8" cy="8" r="6" fill="none" stroke="rgba(247,242,233,0.3)" strokeWidth="2" />
+              <path d="M8 2a6 6 0 014.24 1.76" fill="none" stroke="rgba(247,242,233,0.9)" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          )}
           {creating ? "Creating…" : "Create Collection"}
         </button>
       </div>

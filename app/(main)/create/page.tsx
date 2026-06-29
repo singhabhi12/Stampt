@@ -160,6 +160,7 @@ function ConfigureStep({
   const family = inkById(draft.inkId);
   const theme = draft.themeId ? themeById(draft.themeId) : null;
   const canGenerate = !!draft.themeId && (draft.labels.subject.trim().length > 0);
+  const [generating, setGenerating] = useState(false);
 
   const setLabel = (k: string) => (v: string) =>
     setDraft((d) => ({ ...d, labels: { ...d.labels, [k]: v } }));
@@ -254,9 +255,15 @@ function ConfigureStep({
           </div>
         </div>
 
-        <button onClick={onGenerate} disabled={!canGenerate}
-          style={{ width: "100%", height: 54, border: "none", borderRadius: 2, background: canGenerate ? family.color : T.border, color: canGenerate ? T.base : T.inkFaint, fontFamily: "var(--font-body)", fontSize: 13, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.12em", cursor: canGenerate ? "pointer" : "default", boxShadow: canGenerate ? `0 3px 0 ${family.shadow}` : "none", marginBottom: 32 }}>
-          {canGenerate ? "Generate Stamp" : "Fill in subject & choose a frame"}
+        <button onClick={() => { if (canGenerate && !generating) { setGenerating(true); onGenerate(); } }} disabled={!canGenerate || generating}
+          style={{ width: "100%", height: 54, border: "none", borderRadius: 2, background: canGenerate ? family.color : T.border, color: canGenerate ? T.base : T.inkFaint, fontFamily: "var(--font-body)", fontSize: 13, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.12em", cursor: canGenerate && !generating ? "pointer" : "default", boxShadow: canGenerate && !generating ? `0 3px 0 ${family.shadow}` : "none", marginBottom: 32, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, opacity: generating ? 0.85 : 1, transition: "opacity 150ms, box-shadow 80ms" }}>
+          {generating && (
+            <svg width="16" height="16" viewBox="0 0 16 16" style={{ animation: "spin 0.8s linear infinite" }}>
+              <circle cx="8" cy="8" r="6" fill="none" stroke="rgba(247,242,233,0.3)" strokeWidth="2" />
+              <path d="M8 2a6 6 0 014.24 1.76" fill="none" stroke="rgba(247,242,233,0.9)" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          )}
+          {generating ? "Preparing…" : canGenerate ? "Generate Stamp" : "Fill in subject & choose a frame"}
         </button>
       </div>
     </div>

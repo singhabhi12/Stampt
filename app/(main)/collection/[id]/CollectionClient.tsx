@@ -30,7 +30,7 @@ function StampCard({ stamp, collectionId }: { stamp: any; collectionId: string }
     >
       <div style={{ width: "100%", aspectRatio: "4/5", position: "relative", overflow: "hidden" }}>
         {stamp.finalImageUrl ? (
-          <img src={stamp.finalImageUrl} alt={stamp.subject} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          <img src={stamp.finalImageUrl} alt={stamp.subject} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
         ) : (
           <div style={{
             position: "absolute", inset: 0,
