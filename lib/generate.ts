@@ -34,11 +34,15 @@ function buildCombinedPrompt(
   const ink = INK_PROMPTS[inkFamily] || INK_PROMPTS.terra;
 
   const engravingCore = `
-Reinterpret the uploaded photo as a 19th-century natural-history engraving,
-rendered with intricate engraved linework, dense stippling, fine cross-hatching,
-and the slightly imperfect texture of a hand-pulled relief print. The subject
-should fill approximately 70-90% of the central image panel, with strong contours
-and the identity of the original subject preserved.
+Convert the uploaded photo into a 19th-century engraved illustration. Preserve
+the ENTIRE composition of the original photo — every element, person, object,
+and background detail must remain in place exactly as photographed. Do NOT
+remove, rearrange, or selectively extract elements. The full scene should fill
+the central image panel.
+
+Render the entire image with intricate engraved linework, dense stippling, fine
+cross-hatching, and the slightly imperfect texture of a hand-pulled relief print.
+Keep the original framing, proportions, and spatial relationships intact.
 
 Ink color: use a single tone exclusively from this family — ${ink.colorDesc}.
 Target hex values: ${ink.hexTargets}.
@@ -49,13 +53,16 @@ Background paper: warm off-white / ivory with visible cotton fiber grain.
     return `
 Create a complete vintage Japanese archival postage stamp from the uploaded photo.
 
+IMPORTANT: Use the COMPLETE uploaded photo as the central illustration. Do NOT
+crop, select, or remove any part of the scene. The entire photo must be visible.
+
 ENGRAVING STYLE (for the central illustration):
 ${engravingCore}
 
 STAMP FRAME AND LAYOUT:
 - Japanese government screen-print aesthetic
 - Thick black outer border with authentic perforated postage stamp edges
-- The engraved illustration occupies a large vertical panel in the upper portion
+- The full engraved photo occupies a large vertical panel in the upper portion
 - Below the illustration, set the title in bold serif: "${labels.subject || "Untitled"}"
 - Small bilingual labels: "${labels.series || "Archive Series"}"
 - Country and denomination: "NIPPON 50"
@@ -77,6 +84,9 @@ aged paper. Do NOT make this look digital or modern.
   return `
 Create a complete vintage explorer's passport postage stamp from the uploaded photo.
 
+IMPORTANT: Use the COMPLETE uploaded photo as the central illustration. Do NOT
+crop, select, or remove any part of the scene. The entire photo must be visible.
+
 ENGRAVING STYLE (for the central illustration):
 ${engravingCore}
 
@@ -84,7 +94,7 @@ STAMP FRAME AND LAYOUT:
 - Colonial cartography aesthetic with nautical borders
 - Corner L-brackets at all four corners
 - Authentic perforated postage stamp edges around all four sides
-- The engraved illustration occupies a large vertical panel
+- The full engraved photo occupies a large vertical panel
 - Below the illustration: "${labels.subject || "Untitled"}" in a bold serif title
 - Small series line: "${labels.series || "Atlas Series"}"
 - Corner stamp showing: "${labels.location || labels.year || "2026"}"
