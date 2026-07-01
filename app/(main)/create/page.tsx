@@ -8,7 +8,7 @@ import { prepareImage, generateStamp, saveStamp, fetchCollections } from "@/lib/
 import PerfDivider from "@/components/PerfDivider";
 import { IconX, IconCamera, IconPhotos, IconCheck, IconBack } from "@/components/Icons";
 
-type Step = "upload" | "configure" | "generating" | "result";
+type Step = "upload" | "preview" | "configure" | "generating" | "result";
 
 interface Draft {
   photoUrl: string | null;
@@ -136,6 +136,47 @@ function UploadStep({
         </button>
         <button onClick={() => libRef.current?.click()} style={{ width: "100%", height: 46, borderRadius: 2, background: "transparent", border: "1.5px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.48)", fontFamily: "var(--font-body)", fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", gap: 9, cursor: "pointer" }}>
           <IconPhotos />Choose from Library
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Step 1b: Preview ────────────────────────────────────────────────── */
+
+function PreviewStep({
+  photoUrl,
+  onConfirm,
+  onBack,
+}: {
+  photoUrl: string;
+  onConfirm: () => void;
+  onBack: () => void;
+}) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", background: T.dark }}>
+      <div style={{ height: 52, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px" }}>
+        <button onClick={onBack} style={{ width: 36, height: 36, border: "none", borderRadius: "50%", background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.65)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <IconBack />
+        </button>
+        <span style={{ fontFamily: "var(--font-body)", fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.22em", color: "rgba(255,255,255,0.40)" }}>Review Photo</span>
+        <div style={{ width: 36 }} />
+      </div>
+
+      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px 24px", overflow: "hidden" }}>
+        <img
+          src={photoUrl}
+          alt="Selected photo"
+          style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block", borderRadius: 2 }}
+        />
+      </div>
+
+      <div style={{ flexShrink: 0, padding: "20px 24px 40px", display: "flex", flexDirection: "column", gap: 11 }}>
+        <button onClick={onConfirm} style={{ width: "100%", height: 56, border: "none", borderRadius: 2, background: "#B5481E", color: T.base, fontFamily: "var(--font-body)", fontSize: 13, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.12em", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, cursor: "pointer", boxShadow: "0 3px 0 rgba(181,72,30,0.48)" }}>
+          <IconCheck />Use This Photo
+        </button>
+        <button onClick={onBack} style={{ width: "100%", height: 46, borderRadius: 2, background: "transparent", border: "1.5px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.48)", fontFamily: "var(--font-body)", fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", gap: 9, cursor: "pointer" }}>
+          Choose Different Photo
         </button>
       </div>
     </div>
@@ -306,14 +347,16 @@ function ResultStep({
   draft,
   onSave,
   onRetry,
-  error,
+  genError,
+  saveError,
   saving,
   desktop,
 }: {
   draft: Draft;
   onSave: (collectionId?: string, newCollectionTitle?: string) => void;
   onRetry: () => void;
-  error: string | null;
+  genError: string | null;
+  saveError: string | null;
   saving: boolean;
   desktop: boolean;
 }) {
@@ -332,6 +375,10 @@ function ResultStep({
     }).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (saveError) setSaved(false);
+  }, [saveError]);
+
   const handleSave = () => {
     if (creatingNew && newColTitle.trim()) {
       setSaved(true);
@@ -342,11 +389,11 @@ function ResultStep({
     }
   };
 
-  if (error) {
+  if (genError) {
     return (
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 48, textAlign: "center" }}>
         <div style={{ fontFamily: "var(--font-display)", fontSize: 24, color: T.ink }}>Something went wrong</div>
-        <div style={{ fontFamily: "var(--font-body)", fontSize: 13, color: T.inkFaint, maxWidth: 320 }}>{error}</div>
+        <div style={{ fontFamily: "var(--font-body)", fontSize: 13, color: T.inkFaint, maxWidth: 320 }}>{genError}</div>
         <button onClick={onRetry} style={{ marginTop: 16, background: family.color, color: T.base, border: "none", borderRadius: 2, padding: "12px 32px", fontFamily: "var(--font-body)", fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.12em", cursor: "pointer" }}>
           Try Again
         </button>
@@ -397,20 +444,28 @@ function ResultStep({
         )}
       </div>
 
-      {saved ? (
+      {saveError && (
+        <div style={{ padding: "10px 14px", background: "#B5481E0D", border: "1.5px solid #B5481E40", borderRadius: 2 }}>
+          <span style={{ fontFamily: "var(--font-body)", fontSize: 12, color: "#B5481E", lineHeight: 1.5 }}>
+            {saveError} — your stamp is safe, please try saving again.
+          </span>
+        </div>
+      )}
+
+      {saved && !saveError ? (
         <div style={{ height: 54, borderRadius: 2, background: `${family.color}14`, border: `1.5px solid ${family.color}38`, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
           <svg width="19" height="14" viewBox="0 0 19 14" fill="none"><polyline points="1.5 7 7 12.5 17.5 1.5" stroke={family.color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <span style={{ fontFamily: "var(--font-body)", fontSize: 13, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.12em", color: family.color }}>Saved!</span>
         </div>
-      ) : (
+      ) : !saved ? (
         <button onClick={handleSave} disabled={saving || !canSave}
           style={{ height: 54, width: "100%", border: "none", borderRadius: 2, background: canSave ? family.color : T.border, color: canSave ? T.base : T.inkFaint, fontFamily: "var(--font-body)", fontSize: 13, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.12em", cursor: canSave && !saving ? "pointer" : "default", opacity: saving ? 0.6 : 1, boxShadow: canSave ? `0 3px 0 ${family.shadow}` : "none" }}>
           {saving ? "Saving…" : creatingNew ? "Create Collection & Save" : "Save to Collection"}
         </button>
-      )}
+      ) : null}
 
       <button onClick={onRetry} style={{ height: 46, width: "100%", borderRadius: 2, background: "transparent", border: `1.5px solid ${T.border}`, color: T.inkMuted, fontFamily: "var(--font-body)", fontSize: 13, cursor: "pointer" }}>
-        ← Try Again
+        ← Regenerate Stamp
       </button>
     </div>
   );
@@ -465,11 +520,12 @@ export default function CreatePage() {
   const [step, setStep] = useState<Step>("upload");
   const [draft, setDraft] = useState<Draft>(emptyDraft());
   const [genError, setGenError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const handlePhotoPicked = async (blobUrl: string) => {
     setDraft((d) => ({ ...d, photoUrl: blobUrl }));
-    setStep("configure");
+    setStep(desktop ? "configure" : "preview");
   };
 
   const handleGenerate = async () => {
@@ -503,6 +559,7 @@ export default function CreatePage() {
   const handleSave = async (collectionId?: string, newCollectionTitle?: string) => {
     if (!draft.finalImageUrl) return;
     setSaving(true);
+    setSaveError(null);
     try {
       const result = await saveStamp({
         collectionId,
@@ -520,7 +577,7 @@ export default function CreatePage() {
         router.push(`/collection/${result.collectionId}`);
       }, 1200);
     } catch (err: any) {
-      setGenError(err.message);
+      setSaveError(err.message || "Save failed");
       setSaving(false);
     }
   };
@@ -528,17 +585,20 @@ export default function CreatePage() {
   const handleRetry = () => {
     setDraft((d) => ({ ...d, finalImageUrl: null }));
     setGenError(null);
+    setSaveError(null);
     setStep("configure");
   };
 
   switch (step) {
     case "upload":
       return <UploadStep onPick={handlePhotoPicked} onClose={() => router.push("/")} desktop={desktop} />;
+    case "preview":
+      return <PreviewStep photoUrl={draft.photoUrl!} onConfirm={() => setStep("configure")} onBack={() => setStep("upload")} />;
     case "configure":
       return <ConfigureStep draft={draft} setDraft={setDraft} onGenerate={handleGenerate} onBack={() => setStep("upload")} desktop={desktop} />;
     case "generating":
       return <GeneratingStep ink={inkById(draft.inkId).color} />;
     case "result":
-      return <ResultStep draft={draft} onSave={handleSave} onRetry={handleRetry} error={genError} saving={saving} desktop={desktop} />;
+      return <ResultStep draft={draft} onSave={handleSave} onRetry={handleRetry} genError={genError} saveError={saveError} saving={saving} desktop={desktop} />;
   }
 }
